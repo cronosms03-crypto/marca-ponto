@@ -336,17 +336,32 @@ async function nuvemCadastrar(nome,email,senha){
  if(d.access_token){if(DB.donoEmail&&DB.donoEmail!==email){DB=vazio();}DB.donoEmail=email;localStorage.setItem("mp_nuvem",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email}));
   await nuvemEnviar();}
  return d;}
+async function nuvemRenovar(){
+ const s=nuvemSessao();if(!s||!s.refresh)return false;
+ try{const d=await nuvemAuth("token?grant_type=refresh_token",{refresh_token:s.refresh});
+  localStorage.setItem("mp_nuvem",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email:s.email}));
+  return true;}catch(e){return false;}}
+async function nuvemFetch(url,op){
+ op=op||{};let s=nuvemSessao();
+ const faz=()=>fetch(url,Object.assign({},op,{headers:Object.assign({"apikey":NUVEM_KEY,"Authorization":"Bearer "+(s?s.token:"")},op.headers||{})}));
+ let r=await faz();
+ if(r.status===401&&await nuvemRenovar()){s=nuvemSessao();r=await faz();}
+ return r;}
+function nuvemStatus(t){try{localStorage.setItem("mp_sync",t);}catch(e){}
+ const el=document.getElementById("syncStatus");if(el)el.textContent=t;}
 async function nuvemEnviar(){
- const s=nuvemSessao();if(!s||!s.token)return;
+ const s=nuvemSessao();if(!s||!s.token){nuvemStatus("☁️ Sem login na nuvem — entre de novo para sincronizar");return false;}
  const copia=Object.assign({},DB);delete copia.conta;
- try{await fetch(NUVEM_URL+"/rest/v1/mp_dados",{method:"POST",
-  headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+s.token,"Content-Type":"application/json",
-   "Prefer":"resolution=merge-duplicates"},
-  body:JSON.stringify({user_id:s.uid,dados:copia,atualizado_em:new Date().toISOString()})});}catch(e){}}
+ try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/mp_dados",{method:"POST",
+  headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},
+  body:JSON.stringify({user_id:s.uid,dados:copia,atualizado_em:new Date().toISOString()})});
+  if(!r.ok)throw new Error("erro "+r.status);
+  nuvemStatus("☁️ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+  return true;
+ }catch(e){nuvemStatus("☁️ Não sincronizou ("+e.message+") — toque em Sincronizar agora");return false;}}
 async function nuvemPuxar(){
  const s=nuvemSessao();if(!s||!s.token)return;
- try{const r=await fetch(NUVEM_URL+"/rest/v1/mp_dados?select=dados&user_id=eq."+s.uid,
-   {headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+s.token}});
+ try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/mp_dados?select=dados&user_id=eq."+s.uid,{});
   const linhas=await r.json();
   const nuvem=(Array.isArray(linhas)&&linhas[0])?linhas[0].dados:null;
   const contaN=(nuvem&&nuvem.colaboradores?nuvem.colaboradores.length:0)+
@@ -354,13 +369,17 @@ async function nuvemPuxar(){
   const contaL=(DB.colaboradores?DB.colaboradores.length:0)+
    (DB.marcacoes?Object.keys(DB.marcacoes).length:0);
   const localMaisNovo=DB.atualizadoEm&&(!nuvem||!nuvem.atualizadoEm||DB.atualizadoEm>nuvem.atualizadoEm);
-  if(nuvem&&nuvem.colaboradores&&contaN>=contaL&&!localMaisNovo){
+  if(nuvem&&nuvem.colaboradores&&((contaL===0&&contaN>0)||(contaN>=contaL&&!localMaisNovo))){
    const conta=DB.conta;DB=Object.assign(vazio(),linhas[0].dados);DB.conta=conta;
    localStorage.setItem(CHAVE,JSON.stringify(DB));
    atualizarTopo();renderHoje();renderColaboradores();
   }else await nuvemEnviar();
  }catch(e){}}
 function nuvemAgendar(){clearTimeout(nuvemTimer);nuvemTimer=setTimeout(nuvemEnviar,1500);}
+async function sincronizarAgora(){nuvemStatus("☁️ Sincronizando...");
+ if(DB.colaboradores&&DB.colaboradores.length>0){const ok=await nuvemEnviar();aviso(ok?"Sincronizado com a nuvem ☁️":"Não sincronizou. Confira internet e login.",!ok);}
+ else{await nuvemPuxar();aviso(DB.colaboradores.length?"Dados baixados da nuvem ☁️":"Nuvem vazia nesta conta.",!DB.colaboradores.length);}
+ atualizarTopo();renderHoje();renderColaboradores();renderSemana();}
 function salvar(op){DB.atualizadoEm=new Date().toISOString();if(op)DB.syncQueue.push({op:op,em:DB.atualizadoEm,por:DB.papel});
  try{localStorage.setItem(CHAVE,JSON.stringify(DB));nuvemAgendar();}catch(e){aviso("Espaço cheio no aparelho. Faça backup e apague fotos antigas.",true);}}
 const $=id=>document.getElementById(id);
@@ -389,7 +408,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v58<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v59<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
