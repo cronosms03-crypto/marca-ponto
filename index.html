@@ -378,9 +378,12 @@ async function nuvemPuxar(){
  }catch(e){}}
 function nuvemAgendar(){clearTimeout(nuvemTimer);nuvemTimer=setTimeout(nuvemEnviar,1500);}
 async function sincronizarAgora(){nuvemStatus("☁️ Sincronizando...");
- if(DB.colaboradores&&DB.colaboradores.length>0){const ok=await nuvemEnviar();aviso(ok?"Sincronizado com a nuvem ☁️":"Não sincronizou. Confira internet e login.",!ok);}
- else{await nuvemPuxar();aviso(DB.colaboradores.length?"Dados baixados da nuvem ☁️":"Nuvem vazia nesta conta.",!DB.colaboradores.length);}
- atualizarTopo();renderHoje();renderColaboradores();renderSemana();}
+ const antes=DB.atualizadoEm||"";
+ await nuvemPuxar();
+ if((DB.atualizadoEm||"")!==antes)aviso("Dados baixados da nuvem ☁️");
+ else{const ok=await nuvemEnviar();aviso(ok?"Sincronizado com a nuvem ☁️":"Não sincronizou. Confira internet e login.",!ok);}
+ atualizarTopo();renderHoje();renderColaboradores();renderSemana();
+ if(fichaAtual)renderFicha(fichaAtual);}
 function salvar(op){DB.atualizadoEm=new Date().toISOString();if(op)DB.syncQueue.push({op:op,em:DB.atualizadoEm,por:DB.papel});
  try{localStorage.setItem(CHAVE,JSON.stringify(DB));nuvemAgendar();}catch(e){aviso("Espaço cheio no aparelho. Faça backup e apague fotos antigas.",true);}}
 const $=id=>document.getElementById(id);
@@ -409,7 +412,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v65<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v66<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
