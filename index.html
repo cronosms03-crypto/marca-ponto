@@ -387,7 +387,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v45<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v46<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -1251,6 +1251,20 @@ function concederSemanaGratis(){garantirConvite();
  salvar("convite_semana_gratis");
  return DB.convite.semanaGratis;}
 
+
+/* Link de recuperação de senha (e-mail): #access_token=...&type=recovery */
+(function(){const m=location.hash.match(/access_token=([^&]+)/);
+ if(m&&/type=recovery/.test(location.hash)){
+  window._tokenRecuperacao=decodeURIComponent(m[1]);
+  history.replaceState(null,"",location.pathname+location.search);
+  setTimeout(()=>{const ns=prompt("Crie sua senha nova (mínimo 6 letras/números):");
+   if(!ns||ns.length<6){alert("Senha não alterada.");return;}
+   fetch(NUVEM_URL+"/auth/v1/user",{method:"PUT",
+    headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+window._tokenRecuperacao,
+     "Content-Type":"application/json"},body:JSON.stringify({password:ns})})
+   .then(r=>{alert(r.ok?"Senha alterada ✅ Agora entre com a senha nova.":
+     "Não consegui alterar. Peça a recuperação de novo.");})
+   .catch(()=>alert("Sem internet. Tente de novo."));},600);}})();
 async function excluirConta(){
  if(!confirm("Excluir sua conta e todos os dados do Marca Ponto? Isso não tem volta."))return;
  if(!confirm("Tem certeza mesmo? Colaboradores, marcações e recibos serão apagados."))return;
