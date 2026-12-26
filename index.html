@@ -1200,8 +1200,8 @@ async function entrarConta(){const email=$("authEmail").value.trim().toLowerCase
  try{await nuvemEntrar(email,senha);
   guardarConta({nome:(c&&c.nome)||email.split("@")[0],email,salt:(c&&c.salt)||novoSalt(),
    hash:(c&&c.hash)||await hashSenha(senha,"nuvem"),confirmado:true,sessao:true});
-  entrarNoApp();aviso("Entrou na nuvem ✅ dados sincronizados.");return;}catch(e){}
- if(!c)return authErro("Ainda não há conta neste aparelho. Crie sua conta primeiro.");
+  entrarNoApp();aviso("Entrou na nuvem ✅ dados sincronizados.");return;}catch(e){const m=String(e&&e.message||e);if(/invalid login credentials/i.test(m))return authErro("E-mail ou senha não conferem na nuvem. Confira a senha da conta criada no site.");if(/email not confirmed/i.test(m))return authErro("E-mail ainda não confirmado. Abra o e-mail de confirmação.");if(!navigator.onLine||/failed to fetch|network/i.test(m))return authErro("Sem internet para entrar na nuvem. Conecte e tente de novo.");window._erroNuvem=m;}
+ if(!c)return authErro("Não consegui entrar na nuvem"+(window._erroNuvem?": "+window._erroNuvem:"")+". Confira e-mail/senha ou crie a conta.");
  if(c.email!==email||c.hash!==await hashSenha(senha,c.salt))
   return authErro("E-mail ou senha não conferem. Confira e tente de novo.");
  if(!c.confirmado){mostrarAuth("confirmacao");return;}
