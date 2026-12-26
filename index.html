@@ -365,7 +365,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"👤 "+esc(conta.email)+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"👤 "+esc(conta.email)+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -1107,6 +1107,16 @@ function concederSemanaGratis(){garantirConvite();
   DB.plano={id:CONVITE_PLANO,status:"convite",ciclo:"semana",vencimento:fim};
  salvar("convite_semana_gratis");
  return DB.convite.semanaGratis;}
+
+async function excluirConta(){
+ if(!confirm("Excluir sua conta e todos os dados do Marca Ponto? Isso não tem volta."))return;
+ if(!confirm("Tem certeza mesmo? Colaboradores, marcações e recibos serão apagados."))return;
+ const s=nuvemSessao();
+ if(s&&s.token){try{await fetch(NUVEM_URL+"/rest/v1/mp_dados?user_id=eq."+s.uid,
+  {method:"DELETE",headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+s.token}});}catch(e){}}
+ localStorage.removeItem("mp_nuvem");guardarConta(null);
+ DB=vazio();localStorage.setItem(CHAVE,JSON.stringify(DB));
+ mostrarAuth("boasvindas");aviso("Conta excluída.");}
 function sairConta(){const c=carregarConta();
  if(c){c.sessao=false;guardarConta(c);}
  comissaoAberta=false;fecharModal();
