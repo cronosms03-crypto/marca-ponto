@@ -582,7 +582,7 @@ function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===i
   <button onclick="salvarVale('${id}')" style="width:100%">Registrar vale (desconta no fechamento)</button>
   <div class="linha" style="margin-top:14px">
    <button class="ouro" onclick="abrirRecibo('${id}')">🧾 Gerar recibo</button>
-   <button class="verde" onclick="whatsFicha('${id}')">Enviar pelo WhatsApp</button></div>
+   <button class="verde" onclick="abrirRecibo('${id}');pdfRecibo('${id}')">📄 Recibo PDF no WhatsApp</button></div>
   ${recibos.length?`<h3 style="margin-top:16px">Recibos guardados</h3>`+recibos.map(([k,r])=>
    `<p>${esc(r.numero)} — ${fmtData(r.ini)} a ${fmtData(r.fim)} — <b>${moeda(r.liquido)}</b>
     ${r.fotoAssinado?`<br><img class="foto-turma" src="${r.fotoAssinado}" alt="Recibo assinado">`:`<span class="muted">(sem foto do assinado)</span>`}</p>`).join(""):""}
