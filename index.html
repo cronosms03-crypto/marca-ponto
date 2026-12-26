@@ -47,7 +47,7 @@ nav.abas .ico{display:block;font-size:20px}
 .pessoa img,.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--dourado);background:#e9eef7;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--azul);font-size:19px;flex:none}
 .pessoa .nome{font-weight:700}.pessoa .sub{font-size:12.5px;color:var(--muted)}
 .selo{margin-left:auto;text-align:right;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#e9eef7;color:var(--azul);white-space:nowrap}
-.selo.ok{background:#e2f5e9;color:var(--verde)}.selo.meio{background:#fdf3d7;color:#9a7200}.selo.falta{background:#fbeaea;color:var(--vermelho)}.selo.atraso{background:#fdeeda;color:var(--laranja)}.selo.parada{background:#e3ecfa;color:var(--azul2)}
+.selo.ok{background:#e2f5e9;color:var(--verde)}.selo.meio{background:#fdf3d7;color:#9a7200}.selo.falta{background:#fbeaea;color:var(--vermelho)}.selo.atraso{background:#fdeeda;color:var(--laranja)}.selo.folga{background:#eceff3;color:#5a6b7a}.selo.parada{background:#e3ecfa;color:var(--azul2)}
 .dia{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--linha);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
 .dia .data{width:52px;text-align:center;background:var(--azul);color:#fff;border-radius:10px;padding:6px 0;font-weight:800;font-size:13px;flex:none}
 .dia .data small{display:block;font-weight:600;font-size:10.5px;opacity:.85}
@@ -389,14 +389,15 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v51<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v52<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
  meio_manha:{rotulo:"Meio período — manhã",valor:.5,classe:"meio"},
  meio_tarde:{rotulo:"Meio período — tarde",valor:.5,classe:"meio"},
  atraso:{rotulo:"Atraso",valor:1,classe:"atraso"},
- falta:{rotulo:"Falta",valor:0,classe:"falta"}};
+ falta:{rotulo:"Falta",valor:0,classe:"falta"},
+ folga:{rotulo:"Folga / fim de semana",valor:0,classe:"folga"}};
 function marcacao(colabId,data){return DB.marcacoes[colabId+"|"+data]||null;}
 function diariasEntre(colabId,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(colabId,d);if(m&&TIPOS[m.tipo])t+=TIPOS[m.tipo].valor;}return t;}
 function valesEntre(colabId,ini,fim){return DB.vales.filter(v=>v.colabId===colabId&&v.data>=ini&&v.data<=fim);}
