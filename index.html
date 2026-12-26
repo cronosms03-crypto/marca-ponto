@@ -401,10 +401,10 @@ function abrirMarcacao(colabId,data){const c=DB.colaboradores.find(x=>x.id===col
  marcAtual={colabId,data,tipo:m.tipo};
  abrirModal(`<h3 style="color:var(--azul);margin-top:0">${esc(c.nome)} — ${fmtData(data)}</h3>
  <div class="tipos">${Object.entries(TIPOS).map(([k,t])=>`<button data-tipo="${k}" class="${m.tipo===k?"sel":""}" onclick="selTipo('${k}')">${t.rotulo}</button>`).join("")}</div>
- <div class="linha"><div><label>Entrada (horário certinho)</label><input type="time" id="mEntrada" value="${esc(m.entrada||"")}"></div>
- <div><label>Saída</label><input type="time" id="mSaida" value="${esc(m.saida||"")}"></div></div>
- <div class="linha"><div><label>🍽️ Saiu pro almoço</label><input type="time" id="mAlmocoSaida" value="${esc(m.almocoSaida||"11:00")}"></div>
- <div><label>Voltou do almoço</label><input type="time" id="mAlmocoVolta" value="${esc(m.almocoVolta||"13:00")}"></div></div>
+ <div class="linha"><div><label>1️⃣ Entrada (horário certinho)</label><input type="time" id="mEntrada" value="${esc(m.entrada||"")}"></div>
+ <div><label>2️⃣ 🍽️ Saiu pro almoço</label><input type="time" id="mAlmocoSaida" value="${esc(m.almocoSaida||"11:00")}"></div></div>
+ <div class="linha"><div><label>3️⃣ Voltou do almoço</label><input type="time" id="mAlmocoVolta" value="${esc(m.almocoVolta||"13:00")}"></div>
+ <div><label>4️⃣ Saída</label><input type="time" id="mSaida" value="${esc(m.saida||"")}"></div></div>
  <label><input type="checkbox" id="mMarmita" ${m.marmita?"checked":""} style="width:auto"> 🍱 Pegou marmita</label>
  <div id="mFaltaBox"><label>Motivo da falta</label><input id="mMotivo" value="${esc(m.motivo||"")}" placeholder="Ex.: problema de saúde">
  <label><input type="checkbox" id="mAtestado" ${m.atestado?"checked":""} style="width:auto"> Tem atestado</label></div>
