@@ -725,20 +725,20 @@ function mudarSemana(n){semanaAtual=addDias(semanaAtual,7*n);
  if($("tela-colaboradores").classList.contains("ativa"))renderColaboradores();}
 function renderSemana(){const ini=semanaAtual,fim=addDias(ini,6);
  $("rotuloSemana").textContent=fmtData(ini)+" a "+fmtData(fim);
- let totDiarias=0,totLiquido=0,totVales=0;
+ let totDiarias=0,totLiquido=0,totVales=0,totMarmitas=0;
  const linhas=DB.colaboradores.map(c=>{const f=fechamento(c,ini);
-  totDiarias+=f.diarias;totLiquido+=f.liquido;totVales+=f.totalVales;
+  totDiarias+=f.diarias;totLiquido+=f.liquido;totVales+=f.totalVales;const diasM=[];for(let i=0;i<7;i++){const d=addDias(ini,i);const m=DB.marcacoes[c.id+"|"+d];if(m&&m.marmita)diasM.push(fmtData(d).slice(0,5));}totMarmitas+=diasM.length;
   return`<tr><td><b>${esc(c.nome)}</b><br><span class="muted">${esc(c.funcao||"")}</span></td>
    <td>${String(f.diarias).replace(".",",")}</td><td>${moeda(f.bruto)}</td>
-   <td>${f.totalVales?"− "+moeda(f.totalVales):"—"}</td><td><b>${moeda(f.liquido)}</b></td>
+   <td>${f.totalVales?"− "+moeda(f.totalVales):"—"}</td><td>${diasM.length?"🍱 "+diasM.length+"<br><span class=\"muted\">"+diasM.join(", ")+"</span>":"—"}</td><td><b>${moeda(f.liquido)}</b></td>
    <td><button class="ouro pequeno" onclick="fichaAtual='${c.id}';abrirRecibo('${c.id}')">Recibo</button></td></tr>`;}).join("");
  $("fechamentoBox").innerHTML=`<div class="resumo"><b>Totais da semana</b><div class="nums" style="margin-top:8px">
    <div class="num"><span>Colaboradores</span><b>${DB.colaboradores.length}</b></div>
    <div class="num"><span>Diárias</span><b>${String(totDiarias).replace(".",",")}</b></div>
    <div class="num"><span>Vales</span><b>${moeda(totVales)}</b></div>
-   <div class="num"><span>Total a pagar</span><b>${moeda(totLiquido)}</b></div></div></div>
+   <div class="num"><span>Marmitas</span><b>🍱 ${totMarmitas}</b></div><div class="num"><span>Total a pagar</span><b>${moeda(totLiquido)}</b></div></div></div>
   <div class="card">${DB.colaboradores.length?`<div style="overflow:auto"><table>
-   <tr><th>Colaborador</th><th>Diárias</th><th>Bruto</th><th>Vale</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
+   <tr><th>Colaborador</th><th>Diárias</th><th>Bruto</th><th>Vale</th><th>Marmita</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
    :`<p class="muted">Cadastre colaboradores para fechar a semana.</p>`}</div>`;
  $("resumoObra").value=gerarResumo(ini,fim,totDiarias,totLiquido);
  $("resumoLogoBox").innerHTML=logoCabecalhoHTML("Resumo da obra — semana de "+fmtData(ini)+" a "+fmtData(fim));
