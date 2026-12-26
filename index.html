@@ -389,7 +389,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v54<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v55<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -499,7 +499,7 @@ function apagarMarcacao(){delete DB.marcacoes[marcAtual.colabId+"|"+marcAtual.da
 function renderColaboradores(){
  $("listaColaboradores").innerHTML=DB.colaboradores.length?DB.colaboradores.map(c=>{
   const f=fechamento(c,semanaAtual);
-  return`<div class="pessoa" onclick="renderFicha('${c.id}')">${avatarHTML(c)}
+  return`<div class="pessoa" onclick="renderFicha('${c.id}');document.getElementById('fichaBox').scrollIntoView({behavior:'smooth'})">${avatarHTML(c)}
    <div><div class="nome">${esc(c.nome)}</div><div class="sub">${esc(c.funcao||"Colaborador")} · diária ${moeda(c.diaria)}</div></div>
    <span class="selo ok">${String(f.diarias).replace(".",",")} diárias<br>${moeda(f.liquido)}</span></div>`;}).join("")
   :`<p class="muted">Nenhum colaborador ainda.</p>`;
@@ -553,7 +553,7 @@ function calendarioHTML(id,ref){
   const mk=marcacao(id,data);
   let cor="#eef1f6",txt="#5a6a80";
   if(mk){const v=TIPOS[mk.tipo].valor;
-   if(mk.tipo==="falta"){cor="#f8d7d7";txt="#8c1d1d";}
+   if(mk.tipo==="falta"){cor="#f8d7d7";txt="#8c1d1d";}else if(mk.tipo==="folga"){cor="#b9c6d6";txt="#24344d";}
    else if(v>=1){cor="#1e9e5a";txt="#fff";}
    else if(v>0){cor="#f2c94c";txt="#5a4300";}}
   cel+=`<div onclick="abrirMarcacao('${id}','${data}')" style="background:${cor};color:${txt};border-radius:8px;padding:8px 0;text-align:center;font-weight:700;cursor:pointer">${d}</div>`;}
@@ -561,7 +561,7 @@ function calendarioHTML(id,ref){
  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center;opacity:.7">
  <div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div><div>DOM</div></div>
  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px">${cel}</div>
- <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · toque num dia para marcar ou ver.</p>`;}
+ <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · ⬜ folga/fim de semana · toque num dia para marcar ou ver.</p>`;}
 function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
