@@ -389,7 +389,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v53<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v54<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -505,7 +505,7 @@ function renderColaboradores(){
   :`<p class="muted">Nenhum colaborador ainda.</p>`;
  if(fichaAtual&&DB.colaboradores.some(c=>c.id===fichaAtual))renderFicha(fichaAtual);}
 let fotoTemp="";
-function abrirColaborador(id){const c=DB.colaboradores.find(x=>x.id===id)||{nome:"",cpf:"",endereco:q.get("endereco")||"",telefone:"",pix:"",diaria:"",funcao:"",foto:""};
+function abrirColaborador(id){const c=DB.colaboradores.find(x=>x.id===id)||{nome:"",cpf:"",endereco:"",telefone:"",pix:"",diaria:"",funcao:"",foto:""};
  fotoTemp=c.foto||"";const funcoesProntas=["Colaborador", "Encarregado", "Mestre de obra", "Pedreiro", "Servente", "Ajudante", "Motorista", "Operador de máquina", "Plantio de grama", "Eletricista", "Encanador", "Pintor", "Carpinteiro", "Armador", "Soldador", "Vigia", "Diarista", "Faxineira", "Doméstica", "Babá", "Cuidadora", "Jardineiro", "Piscineiro", "Cozinheira", "Entregador", "Garçom", "Atendente", "Vendedor", "Porteiro", "Zelador", "Segurança", "Mecânico", "Borracheiro", "Lavador", "Chapeiro", "Auxiliar de cozinha"];const funcaoAtual=c.funcao||"Colaborador";const funcaoOutra=!funcoesProntas.includes(funcaoAtual);
  abrirModal(`<h3 style="color:var(--azul);margin-top:0">${id?"Editar":"Novo"} colaborador</h3>
  <div style="text-align:center">${fotoTemp?`<img src="${fotoTemp}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--dourado)">`:`<div class="avatar" style="width:96px;height:96px;margin:0 auto;font-size:34px">${esc(iniciais(c.nome||"?"))}</div>`}
@@ -925,7 +925,7 @@ function processarPedidoMuse(){try{
   let c=DB.colaboradores.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
   history.replaceState(null,"",location.pathname);localStorage.removeItem("mp_pedido_muse");
   if(!c){if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
-   c={id:uid(),nome,cpf:q.get("cpf")||"",endereco:q.get("endereco")||"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
+   c={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
    DB.colaboradores.push(c);}
   let n=0;
   (q.get("dias")||"").split(";").forEach(par=>{const[data,tipo,extra]=par.split(":");
@@ -952,7 +952,7 @@ function processarPedidoMuse(){try{
   salvar("colaborador_muse_editar:"+existente.id);renderColaboradores();renderHoje();
   fichaAtual=existente.id;renderFicha(existente.id);aviso("✅ Muse atualizou: "+nome+".");return;}
  if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
- const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:q.get("endereco")||"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
+ const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
   diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
  DB.colaboradores.push(novo);salvar("colaborador_muse:"+novo.id);
  renderColaboradores();renderHoje();fichaAtual=novo.id;renderFicha(novo.id);
