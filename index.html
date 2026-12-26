@@ -445,7 +445,7 @@ function abrirColaborador(id){const c=DB.colaboradores.find(x=>x.id===id)||{nome
  <input type="file" accept="image/*" capture="environment" onchange="fotoColaborador(this,'${id||""}')"></div>
  <label>Nome completo</label><input id="cNome" value="${esc(c.nome)}">
  <div class="linha"><div><label>CPF</label><input id="cCpf" inputmode="numeric" value="${esc(c.cpf)}" placeholder="000.000.000-00"></div>
- <div><label>Função</label><input id="cFuncao" value="${esc(c.funcao)}" placeholder="Ex.: plantio de grama"></div></div>
+ <div><label>Função</label><input id="cFuncao" list="funcoesSugeridas" value="${esc(c.funcao||"Colaborador")}" placeholder="Toque para escolher ou escreva outra"><datalist id="funcoesSugeridas"><option value="Colaborador"></option><option value="Encarregado"></option><option value="Mestre de obra"></option><option value="Pedreiro"></option><option value="Servente"></option><option value="Ajudante"></option><option value="Motorista"></option><option value="Operador de máquina"></option><option value="Plantio de grama"></option><option value="Eletricista"></option><option value="Encanador"></option><option value="Pintor"></option><option value="Carpinteiro"></option><option value="Armador"></option><option value="Soldador"></option><option value="Vigia"></option></datalist></div></div>
  <label>Endereço</label><input id="cEndereco" value="${esc(c.endereco)}">
  <div class="linha"><div><label>Telefone / WhatsApp</label><input id="cTelefone" inputmode="tel" value="${esc(c.telefone)}" placeholder="(67) 99999-9999"></div>
  <div><label>Chave Pix</label><input id="cPix" value="${esc(c.pix)}"></div></div>
