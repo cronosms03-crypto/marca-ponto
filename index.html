@@ -111,6 +111,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
 .auth-sep:before,.auth-sep:after{content:"";flex:1;border-top:1.5px solid var(--linha)}
 @media print{body>*{display:none!important}#areaImpressao{display:block!important}}
 #areaImpressao{display:none}
+html,body{overscroll-behavior-y:none}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ async function nuvemPuxar(){
  }catch(e){}}
 function nuvemAgendar(){clearTimeout(nuvemTimer);nuvemTimer=setTimeout(nuvemEnviar,1500);}
 /* Sincronização automática: baixa o mais novo a cada 15s, ao voltar pra tela e ao reconectar */
-let nuvemAutoTimer=setInterval(()=>{if(!document.hidden)nuvemPuxar().then(()=>{if(fichaAtual)renderFicha(fichaAtual);});},15000);
+let nuvemAutoTimer=setInterval(()=>{if(!document.hidden)nuvemPuxar().then(()=>{if(fichaAtual)renderFicha(fichaAtual,true);});},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)nuvemPuxar();});
 window.addEventListener("online",()=>{nuvemPuxar();});
 async function sincronizarAgora(){nuvemStatus("☁️ Sincronizando...");
@@ -416,7 +417,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v70<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v71<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -610,7 +611,7 @@ function calendarioHTML(id,ref){
  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px">${cel}</div>
  <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · ⬜ folga/fim de semana · toque num dia para marcar ou ver.</p>`;}
 function voltarLista(){fichaAtual=null;document.getElementById("listaBox").style.display="";document.getElementById("fichaBox").style.display="none";window.scrollTo({top:0,behavior:"smooth"});}
-function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style.display="none";document.getElementById("fichaBox").style.display="";window.scrollTo({top:0,behavior:"smooth"});const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
+function renderFicha(id,semRolar){const jaEstava=fichaAtual===id;fichaAtual=id;document.getElementById("listaBox").style.display="none";document.getElementById("fichaBox").style.display="";if(!semRolar&&!jaEstava)window.scrollTo({top:0,behavior:"smooth"});const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
   const desc=m?TIPOS[m.tipo].rotulo+(m.tipo==="falta"||m.tipo==="folga"?"":m.tipo==="meio_tarde"?" · voltou "+esc(m.almocoVolta||m.entrada||"")+" · saída "+esc(m.saida||""):m.tipo==="meio_manha"?" · "+esc(m.entrada||"")+" · saiu almoço "+esc(m.almocoSaida||""):(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):""))
