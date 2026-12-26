@@ -722,6 +722,21 @@ $("dataDia").value=hojeISO();
 $("papelUsuario").value=DB.papel||"encarregado";
 atualizarTopo();
 renderHoje();
+/* ===== Pedido da Muse pelo link: patrão fala, Muse monta o link, app executa ===== */
+function processarPedidoMuse(){try{
+ const q=new URLSearchParams(location.search);
+ if(q.get("acao")!=="colaborador")return;
+ const nome=(q.get("nome")||"").trim();if(!nome)return;
+ history.replaceState(null,"",location.pathname);
+ if(DB.colaboradores.some(c=>c.nome.toLowerCase()===nome.toLowerCase())){aviso(nome+" já está cadastrado.");return;}
+ if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
+ const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
+  diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
+ DB.colaboradores.push(novo);salvar("colaborador_muse:"+novo.id);
+ renderColaboradores();renderHoje();fichaAtual=novo.id;renderFicha(novo.id);
+ aviso("✅ Muse cadastrou: "+nome+" ("+novo.funcao+").");
+}catch(e){}}
+setTimeout(processarPedidoMuse,600);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinhaControle&&!recarregou){recarregou=true;location.reload();}});
