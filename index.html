@@ -237,6 +237,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
      <label>Nome da empresa</label><input id="empNome" placeholder="Ex.: Zé da Grama">
      <label>Responsável (patrão/dono)</label><input id="empResponsavel">
      <label>Encarregado (quem marca as diárias)</label><input id="empEncarregado">
+     <label>🍱 Valor da marmita cobrado do colaborador (R$) — deixe 0 se a empresa não cobra</label><input id="empMarmita" type="number" step="0.01" min="0" placeholder="0,00">
      <button onclick="salvarEmpresa()" style="width:100%">Salvar empresa</button>
      <h3 style="margin-top:18px">🖼️ Logo da empresa</h3>
      <div id="logoEmpresaBox"></div>
@@ -408,7 +409,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v62<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v63<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -435,7 +436,11 @@ function valesEntre(colabId,ini,fim){return DB.vales.filter(v=>v.colabId===colab
 function fechamento(c,ini){const fim=addDias(ini,6);const diarias=diariasEntre(c.id,ini,fim);
  const bruto=diarias*num(c.diaria);const vales=valesEntre(c.id,ini,fim);
  const totalVales=vales.reduce((s,v)=>s+num(v.valor),0);
- return{ini,fim,diarias,bruto,vales,totalVales,liquido:bruto-totalVales};}
+ let marmitas=0,faltas=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(c.id,d);
+  if(m&&m.marmita)marmitas++;if(m&&m.tipo==="falta")faltas++;}
+ const descontoMarmita=marmitas*num(DB.empresa.valorMarmita);
+ return{ini,fim,diarias,bruto,vales,totalVales,marmitas,faltas,descontoMarmita,
+  liquido:bruto-totalVales-descontoMarmita};}
 
 /* ===== Navegação / papel ===== */
 let semanaAtual=segundaDe(hojeISO()),fichaAtual=null;
@@ -623,20 +628,22 @@ function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style
    <button class="claro pequeno" onclick="mudarSemana(1)">Próxima ▶</button></div>
   ${calendarioHTML(id,ini)}
   ${dias}
-  <div class="resumo"><b>Resumo da semana</b><div class="nums" style="margin-top:8px">
+  <div class="resumo"><b>Resumo das diárias — semana</b><div class="nums" style="margin-top:8px">
    <div class="num"><span>Horas trabalhadas</span><b>${fmtHoras(horasEntre(id,ini,f.fim))}</b></div><div class="num"><span>Total de diárias</span><b>${String(f.diarias).replace(".",",")}</b></div>
+   <div class="num"><span>Faltas</span><b>${f.faltas}</b></div>
+   <div class="num"><span>🍱 Marmitas</span><b>${f.marmitas}${f.descontoMarmita?" (− "+moeda(f.descontoMarmita)+")":""}</b></div>
    <div class="num"><span>Vale</span><b>${moeda(f.totalVales)}</b></div>
    <div class="num"><span>A receber</span><b>${moeda(f.liquido)}</b></div></div>
-   <div style="font-size:13px;opacity:.9">${String(f.diarias).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(f.bruto)}${f.totalVales?" − "+moeda(f.totalVales)+" de vale":""}</div></div>
+   <div style="font-size:13px;opacity:.9">${String(f.diarias).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(f.bruto)}${f.totalVales?" − "+moeda(f.totalVales)+" de vale":""}${f.descontoMarmita?" − "+moeda(f.descontoMarmita)+" de marmita":""}</div></div>
   ${(()=>{const mes=ini.slice(0,7);let dMes=0,hMes=0,mMes=0;
    Object.entries(DB.marcacoes).forEach(([k,m])=>{const[ci,data]=k.split("|");
     if(ci===id&&data.startsWith(mes)){dMes+=TIPOS[m.tipo]?TIPOS[m.tipo].valor:0;hMes+=horasDoDia(m);if(m.marmita)mMes++;}});
    const vMes=DB.vales.filter(v=>(v.colabId===id||v.colaboradorId===id)&&v.data.startsWith(mes)).reduce((a,v)=>a+v.valor,0);
    const nomesMes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-   return `<div class="resumo" style="margin-top:10px"><b>Resumo do mês — ${nomesMes[+mes.slice(5,7)-1]}</b><div class="nums" style="margin-top:8px">
+   return `<div class="resumo" style="margin-top:10px"><b>Resumo das diárias — mês de ${nomesMes[+mes.slice(5,7)-1]}</b><div class="nums" style="margin-top:8px">
    <div class="num"><span>Horas no mês</span><b>${fmtHoras(hMes)}</b></div><div class="num"><span>Diárias no mês</span><b>${String(dMes).replace(".",",")}</b></div>
    <div class="num"><span>Marmitas no mês</span><b>${mMes}</b></div><div class="num"><span>Vale no mês</span><b>${moeda(vMes)}</b></div>
-   <div class="num"><span>Total do mês</span><b>${moeda(dMes*c.diaria-vMes)}</b></div></div>
+   <div class="num"><span>Total do mês</span><b>${moeda(dMes*c.diaria-vMes-mMes*num(DB.empresa.valorMarmita))}</b></div></div>
    <div style="font-size:13px;opacity:.9">${String(dMes).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(dMes*c.diaria)}${vMes?" − "+moeda(vMes)+" de vale":""}</div></div>`;})()}
   <h3>💵 Vales da semana</h3>
   ${f.vales.length?f.vales.map(v=>`<p>${fmtData(v.data)} — <b>${moeda(v.valor)}</b> ${esc(v.obs||"")}
@@ -878,14 +885,14 @@ function whatsResumo(){abrirWhats("",$("resumoObra").value);}
 /* ===== Empresa, Muse, comissão, backup ===== */
 function renderEmpresa(){$("empNome").value=DB.empresa.nome||"";
  $("empResponsavel").value=DB.empresa.responsavel||"";
- $("empEncarregado").value=DB.empresa.encarregado||"";
+ $("empEncarregado").value=DB.empresa.encarregado||"";$("empMarmita").value=DB.empresa.valorMarmita||"";
  $("papelUsuario").value=DB.papel||"encarregado";
  $("linkAppTexto").textContent=(location.origin+location.pathname).replace(/^https?:\/\//,"");
  renderLogoEmpresa();atualizarTopo();
  $("syncInfo").textContent="📴 Funciona sem internet neste aparelho. Alterações aguardando sincronizar com a nuvem: "+DB.syncQueue.length+".";
  renderComissao();}
 function salvarEmpresa(){DB.empresa=Object.assign({},DB.empresa,{nome:$("empNome").value.trim(),
- responsavel:$("empResponsavel").value.trim(),encarregado:$("empEncarregado").value.trim()});
+ responsavel:$("empResponsavel").value.trim(),encarregado:$("empEncarregado").value.trim(),valorMarmita:num($("empMarmita").value)});
  salvar("empresa");atualizarTopo();renderLogoEmpresa();aviso("Empresa salva.");}
 function renderLogoEmpresa(){const box=$("logoEmpresaBox");if(!box)return;
  if(!planoPago()){box.innerHTML=`<div class="campo-bloqueado">
