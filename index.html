@@ -389,7 +389,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v56<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v57<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -400,6 +400,18 @@ const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
  folga:{rotulo:"Folga / fim de semana",valor:0,classe:"folga"}};
 function marcacao(colabId,data){return DB.marcacoes[colabId+"|"+data]||null;}
 function diariasEntre(colabId,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(colabId,d);if(m&&TIPOS[m.tipo])t+=TIPOS[m.tipo].valor;}return t;}
+
+function horasDoDia(m){if(!m||TIPOS[m.tipo].valor===0)return 0;
+ const min=h=>{if(!h)return null;const[a,b]=h.split(":").map(Number);return a*60+b;};
+ const e=min(m.entrada),as=min(m.almocoSaida),av=min(m.almocoVolta),sa=min(m.saida);
+ let t=0;
+ if(m.tipo==="meio_manha"){if(e!=null&&as!=null)t=Math.max(0,as-e);}
+ else if(m.tipo==="meio_tarde"){if(av!=null&&sa!=null)t=Math.max(0,sa-av);else if(e!=null&&sa!=null)t=Math.max(0,sa-e);}
+ else{if(e!=null&&as!=null)t+=Math.max(0,as-e);if(av!=null&&sa!=null)t+=Math.max(0,sa-av);
+  if(!t&&e!=null&&sa!=null)t=Math.max(0,sa-e);}
+ return t/60;}
+function fmtHoras(h){const H=Math.floor(h),M=Math.round((h-H)*60);return H+"h"+(M?String(M).padStart(2,"0"):"");}
+function horasEntre(colabId,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1))t+=horasDoDia(marcacao(colabId,d));return t;}
 function valesEntre(colabId,ini,fim){return DB.vales.filter(v=>v.colabId===colabId&&v.data>=ini&&v.data<=fim);}
 function fechamento(c,ini){const fim=addDias(ini,6);const diarias=diariasEntre(c.id,ini,fim);
  const bruto=diarias*num(c.diaria);const vales=valesEntre(c.id,ini,fim);
@@ -568,7 +580,7 @@ function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
   const desc=m?TIPOS[m.tipo].rotulo+(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):"")
     +(m.motivo?" · "+esc(m.motivo)+(m.atestado?" (atestado)":" (sem atestado)"):"")
-    +(m.tipo==="atraso"&&m.justificativa?" · "+esc(m.justificativa):"")+(m.marmita?" · 🍱 marmita":"")
+    +(m.tipo==="atraso"&&m.justificativa?" · "+esc(m.justificativa):"")+(m.marmita?" · 🍱 marmita":"")+(horasDoDia(m)?" · ⏱️ "+fmtHoras(horasDoDia(m)):"")
    :parada?"Sem produção — "+esc(parada.motivo):"Sem marcação";
   return`<div class="dia" onclick="abrirMarcacao('${id}','${data}')">
    <div class="data"><small>${DIAS[i].slice(0,3).toUpperCase()}</small>${data.slice(8)}/${data.slice(5,7)}</div>
@@ -590,7 +602,7 @@ function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style
   ${calendarioHTML(id,ini)}
   ${dias}
   <div class="resumo"><b>Resumo da semana</b><div class="nums" style="margin-top:8px">
-   <div class="num"><span>Total de diárias</span><b>${String(f.diarias).replace(".",",")}</b></div>
+   <div class="num"><span>Horas trabalhadas</span><b>${fmtHoras(horasEntre(id,ini,f.fim))}</b></div><div class="num"><span>Total de diárias</span><b>${String(f.diarias).replace(".",",")}</b></div>
    <div class="num"><span>Vale</span><b>${moeda(f.totalVales)}</b></div>
    <div class="num"><span>A receber</span><b>${moeda(f.liquido)}</b></div></div>
    <div style="font-size:13px;opacity:.9">${String(f.diarias).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(f.bruto)}${f.totalVales?" − "+moeda(f.totalVales)+" de vale":""}</div></div>
@@ -759,7 +771,7 @@ function renderSemana(){const ini=semanaAtual,fim=addDias(ini,6);
  const linhas=DB.colaboradores.map(c=>{const f=fechamento(c,ini);
   totDiarias+=f.diarias;totLiquido+=f.liquido;totVales+=f.totalVales;const diasM=[];for(let i=0;i<7;i++){const d=addDias(ini,i);const m=DB.marcacoes[c.id+"|"+d];if(m&&m.marmita)diasM.push(fmtData(d).slice(0,5));}totMarmitas+=diasM.length;
   return`<tr><td><b>${esc(c.nome)}</b><br><span class="muted">${esc(c.funcao||"")}</span></td>
-   <td>${String(f.diarias).replace(".",",")}</td><td>${moeda(f.bruto)}</td>
+   <td>${String(f.diarias).replace(".",",")}</td><td>⏱️ ${fmtHoras(horasEntre(c.id,ini,fim))}</td><td>${moeda(f.bruto)}</td>
    <td>${f.totalVales?"− "+moeda(f.totalVales):"—"}</td><td>${diasM.length?"🍱 "+diasM.length+"<br><span class=\"muted\">"+diasM.join(", ")+"</span>":"—"}</td><td><b>${moeda(f.liquido)}</b></td>
    <td><button class="ouro pequeno" onclick="fichaAtual='${c.id}';abrirRecibo('${c.id}')">Recibo</button></td></tr>`;}).join("");
  $("fechamentoBox").innerHTML=`<div class="resumo"><b>Totais da semana</b><div class="nums" style="margin-top:8px">
@@ -768,7 +780,7 @@ function renderSemana(){const ini=semanaAtual,fim=addDias(ini,6);
    <div class="num"><span>Vales</span><b>${moeda(totVales)}</b></div>
    <div class="num"><span>Marmitas</span><b>🍱 ${totMarmitas}</b></div><div class="num"><span>Total a pagar</span><b>${moeda(totLiquido)}</b></div></div></div>
   <div class="card">${DB.colaboradores.length?`<div style="overflow:auto"><table>
-   <tr><th>Colaborador</th><th>Diárias</th><th>Bruto</th><th>Vale</th><th>Marmita</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
+   <tr><th>Colaborador</th><th>Diárias</th><th>Horas</th><th>Bruto</th><th>Vale</th><th>Marmita</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
    :`<p class="muted">Cadastre colaboradores para fechar a semana.</p>`}</div>`;
  renderGastos();$("resumoObra").value=gerarResumo(ini,fim,totDiarias,totLiquido);
  $("resumoLogoBox").innerHTML=logoCabecalhoHTML("Resumo da obra — semana de "+fmtData(ini)+" a "+fmtData(fim));
@@ -819,7 +831,7 @@ function gerarResumo(ini,fim,totDiarias,totLiquido){
  L.push("*Total a pagar à turma: "+moeda(totLiquido)+"*");
  L.push("");L.push("Colaboradores:");
  DB.colaboradores.forEach(c=>{const f=fechamento(c,ini);
-  L.push("• "+c.nome+": "+String(f.diarias).replace(".",",")+" diárias — "+moeda(f.liquido));
+  L.push("• "+c.nome+": "+String(f.diarias).replace(".",",")+" diárias · ⏱️ "+fmtHoras(horasEntre(c.id,ini,fim))+" trabalhadas — "+moeda(f.liquido));
   for(let i=0;i<7;i++){const data=addDias(ini,i);const m=marcacao(c.id,data);
    if(m&&m.tipo==="falta")L.push("   Falta "+fmtData(data)+(m.motivo?" — "+m.motivo:""));}
   const mar=[];for(let i=0;i<7;i++){const data=addDias(ini,i);const m=marcacao(c.id,data);
