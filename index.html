@@ -180,7 +180,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
  <!-- COLABORADORES -->
  <section class="tela" id="tela-colaboradores">
   <div class="duas">
-   <div class="card"><h2>👷 Colaboradores</h2><div id="listaColaboradores"></div>
+   <div class="card" id="listaBox"><h2>👷 Colaboradores</h2><div id="listaColaboradores"></div>
     <button class="ouro" style="width:100%" onclick="abrirColaborador()">➕ Novo colaborador</button></div>
    <div id="fichaBox"><div class="card"><p class="muted">Toque num colaborador para abrir a ficha dele — separada, só com as diárias dele.</p></div></div>
   </div>
@@ -389,7 +389,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v55<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v56<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -562,7 +562,8 @@ function calendarioHTML(id,ref){
  <div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div><div>DOM</div></div>
  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px">${cel}</div>
  <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · ⬜ folga/fim de semana · toque num dia para marcar ou ver.</p>`;}
-function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
+function voltarLista(){fichaAtual=null;document.getElementById("listaBox").style.display="";document.getElementById("fichaBox").style.display="none";window.scrollTo({top:0,behavior:"smooth"});}
+function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style.display="none";document.getElementById("fichaBox").style.display="";window.scrollTo({top:0,behavior:"smooth"});const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
   const desc=m?TIPOS[m.tipo].rotulo+(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):"")
@@ -574,7 +575,7 @@ function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===i
    <div><b>${desc}</b></div>
    <span class="selo ${m?TIPOS[m.tipo].classe:parada?"parada":""}">${m?String(TIPOS[m.tipo].valor).replace(".",",")+" diária":parada?"liberado":"marcar"}</span></div>`;}).join("");
  const recibos=Object.entries(DB.recibos).filter(([k])=>k.startsWith(id+"|"));
- $("fichaBox").innerHTML=`<div class="card">
+ $("fichaBox").innerHTML=`<button class="claro" style="width:100%;margin-bottom:10px" onclick="voltarLista()">◀ Voltar para a lista</button><div class="card">
   <div class="pessoa" style="cursor:default">${avatarHTML(c)}
    <div><div class="nome" style="font-size:19px">${esc(c.nome)}</div>
    <div class="sub">${esc(c.funcao||"Colaborador")} · diária ${moeda(c.diaria)}</div>
