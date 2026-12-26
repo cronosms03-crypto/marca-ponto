@@ -479,7 +479,7 @@ function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===i
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
   const desc=m?TIPOS[m.tipo].rotulo+(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):"")
-    +(m.tipo==="falta"&&m.motivo?" · "+esc(m.motivo)+(m.atestado?" (atestado)":" (sem atestado)"):"")
+    +(m.motivo?" · "+esc(m.motivo)+(m.atestado?" (atestado)":" (sem atestado)"):"")
     +(m.tipo==="atraso"&&m.justificativa?" · "+esc(m.justificativa):"")+(m.marmita?" · 🍱 marmita":"")
    :parada?"Sem produção — "+esc(parada.motivo):"Sem marcação";
   return`<div class="dia" onclick="abrirMarcacao('${id}','${data}')">
@@ -735,7 +735,7 @@ function processarPedidoMuse(){try{
    if(!data||!TIPOS[tipo])return;
    DB.marcacoes[c.id+"|"+data]={tipo,entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",
     marmita:false,motivo:(tipo==="inteiro"?"":(q.get("motivo")||"")),atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
-  salvar("marcacoes_muse:"+c.id);renderHoje();fichaAtual=c.id;renderFicha(c.id);
+  salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDaSemana(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
   aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
  if(q.get("acao")!=="colaborador")return;
  const nome=(q.get("nome")||"").trim();if(!nome)return;
