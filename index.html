@@ -397,12 +397,14 @@ function salvarFotoTurma(input){const f=input.files[0];if(!f)return;const data=$
 /* ===== Marcação ===== */
 let marcAtual=null;
 function abrirMarcacao(colabId,data){const c=DB.colaboradores.find(x=>x.id===colabId);if(!c)return;
- const m=marcacao(colabId,data)||{tipo:"inteiro",entrada:"07:00",saida:"17:00",marmita:false,motivo:"",atestado:false,justificativa:""};
+ const m=marcacao(colabId,data)||{tipo:"inteiro",entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",marmita:false,motivo:"",atestado:false,justificativa:""};
  marcAtual={colabId,data,tipo:m.tipo};
  abrirModal(`<h3 style="color:var(--azul);margin-top:0">${esc(c.nome)} — ${fmtData(data)}</h3>
  <div class="tipos">${Object.entries(TIPOS).map(([k,t])=>`<button data-tipo="${k}" class="${m.tipo===k?"sel":""}" onclick="selTipo('${k}')">${t.rotulo}</button>`).join("")}</div>
  <div class="linha"><div><label>Entrada (horário certinho)</label><input type="time" id="mEntrada" value="${esc(m.entrada||"")}"></div>
  <div><label>Saída</label><input type="time" id="mSaida" value="${esc(m.saida||"")}"></div></div>
+ <div class="linha"><div><label>🍽️ Saiu pro almoço</label><input type="time" id="mAlmocoSaida" value="${esc(m.almocoSaida||"11:00")}"></div>
+ <div><label>Voltou do almoço</label><input type="time" id="mAlmocoVolta" value="${esc(m.almocoVolta||"13:00")}"></div></div>
  <label><input type="checkbox" id="mMarmita" ${m.marmita?"checked":""} style="width:auto"> 🍱 Pegou marmita</label>
  <div id="mFaltaBox"><label>Motivo da falta</label><input id="mMotivo" value="${esc(m.motivo||"")}" placeholder="Ex.: problema de saúde">
  <label><input type="checkbox" id="mAtestado" ${m.atestado?"checked":""} style="width:auto"> Tem atestado</label></div>
@@ -417,7 +419,7 @@ function selTipo(t){marcAtual.tipo=t;
  $("mFaltaBox").style.display=t==="falta"?"block":"none";
  $("mAtrasoBox").style.display=t==="atraso"?"block":"none";}
 function salvarMarcacao(){const{colabId,data,tipo}=marcAtual;
- DB.marcacoes[colabId+"|"+data]={tipo,entrada:$("mEntrada").value,saida:$("mSaida").value,
+ DB.marcacoes[colabId+"|"+data]={tipo,entrada:$("mEntrada").value,almocoSaida:$("mAlmocoSaida").value,almocoVolta:$("mAlmocoVolta").value,saida:$("mSaida").value,
   marmita:$("mMarmita").checked,motivo:$("mMotivo").value.trim(),atestado:$("mAtestado").checked,
   justificativa:$("mJustificativa").value.trim(),marcadoPor:DB.empresa.encarregado||(DB.papel==="patrao"?"Patrão":"Encarregado"),
   em:new Date().toISOString()};
@@ -476,7 +478,7 @@ function apagarColaborador(id){if(!confirm("Apagar este colaborador e as marcaç
 function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
-  const desc=m?TIPOS[m.tipo].rotulo+(m.entrada?" · "+esc(m.entrada)+(m.saida?"–"+esc(m.saida):""):"")
+  const desc=m?TIPOS[m.tipo].rotulo+(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):"")
     +(m.tipo==="falta"&&m.motivo?" · "+esc(m.motivo)+(m.atestado?" (atestado)":" (sem atestado)"):"")
     +(m.tipo==="atraso"&&m.justificativa?" · "+esc(m.justificativa):"")+(m.marmita?" · 🍱 marmita":"")
    :parada?"Sem produção — "+esc(parada.motivo):"Sem marcação";
