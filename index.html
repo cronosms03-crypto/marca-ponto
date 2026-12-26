@@ -727,6 +727,7 @@ function processarPedidoMuse(){try{
  let q=new URLSearchParams(location.search);
  if(q.get("acao"))localStorage.setItem("mp_pedido_muse",location.search);
  else{const pend=localStorage.getItem("mp_pedido_muse");if(pend)q=new URLSearchParams(pend);}
+ const nome=(q.get("nome")||"").trim();
 
  if(q.get("acao")==="marcacoes"){
   const c=DB.colaboradores.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
@@ -740,7 +741,7 @@ function processarPedidoMuse(){try{
   salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDe(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
   aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
  if(q.get("acao")!=="colaborador")return;
- const nome=(q.get("nome")||"").trim();if(!nome)return;
+ if(!nome)return;
  history.replaceState(null,"",location.pathname);
  const existente=DB.colaboradores.find(c=>c.nome.toLowerCase()===nome.toLowerCase());
  if(existente){["cpf","telefone","pix","funcao","endereco"].forEach(k=>{if(q.get(k))existente[k]=q.get(k);});
