@@ -728,7 +728,11 @@ function processarPedidoMuse(){try{
  if(q.get("acao")!=="colaborador")return;
  const nome=(q.get("nome")||"").trim();if(!nome)return;
  history.replaceState(null,"",location.pathname);
- if(DB.colaboradores.some(c=>c.nome.toLowerCase()===nome.toLowerCase())){aviso(nome+" já está cadastrado.");return;}
+ const existente=DB.colaboradores.find(c=>c.nome.toLowerCase()===nome.toLowerCase());
+ if(existente){["cpf","telefone","pix","funcao"].forEach(k=>{if(q.get(k))existente[k]=q.get(k);});
+  if(q.get("diaria"))existente.diaria=num(q.get("diaria"));
+  salvar("colaborador_muse_editar:"+existente.id);renderColaboradores();renderHoje();
+  fichaAtual=existente.id;renderFicha(existente.id);aviso("✅ Muse atualizou: "+nome+".");return;}
  if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
  const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
   diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
