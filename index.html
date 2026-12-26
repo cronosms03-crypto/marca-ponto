@@ -388,7 +388,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v48<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v49<br>👤 "+esc(conta.email)+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -929,6 +929,15 @@ function processarPedidoMuse(){try{
     marmita:extra==="m"||q.get("marmita")==="1",motivo:(tipo==="inteiro"?"":(q.get("motivo")||"")),atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
   salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDe(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
   aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
+ if(q.get("acao")==="limpar"){
+  history.replaceState(null,"",location.pathname);localStorage.removeItem("mp_pedido_muse");
+  const nomes=(q.get("nomes")||"").split(";").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const ids=DB.colaboradores.filter(c=>nomes.includes(c.nome.toLowerCase())).map(c=>c.id);
+  DB.colaboradores=DB.colaboradores.filter(c=>!ids.includes(c.id));
+  Object.keys(DB.marcacoes).forEach(k=>{if(ids.includes(k.split("|")[0]))delete DB.marcacoes[k];});
+  if(DB.vales)DB.vales=DB.vales.filter(v=>!ids.includes(v.colaboradorId));
+  salvar("limpar_muse");renderColaboradores();renderHoje();
+  aviso("✅ Muse limpou "+ids.length+" colaborador(es) de teste.");return;}
  if(q.get("acao")!=="colaborador")return;
  if(!nome)return;
  history.replaceState(null,"",location.pathname);
@@ -938,7 +947,7 @@ function processarPedidoMuse(){try{
   salvar("colaborador_muse_editar:"+existente.id);renderColaboradores();renderHoje();
   fichaAtual=existente.id;renderFicha(existente.id);aviso("✅ Muse atualizou: "+nome+".");return;}
  if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
- const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
+ const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:q.get("endereco")||"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
   diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
  DB.colaboradores.push(novo);salvar("colaborador_muse:"+novo.id);
  renderColaboradores();renderHoje();fichaAtual=novo.id;renderFicha(novo.id);
