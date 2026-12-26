@@ -691,15 +691,24 @@ async function pdfReciboBlob(c,r){
  fim+="trailer << /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  push(fim);
  return new Blob(partes,{type:"application/pdf"});}
-async function pdfRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
- const r=DB.recibos[id+"|"+semanaAtual];if(!r)return;
+async function pdfRecibo(id){try{
+ const c=DB.colaboradores.find(x=>x.id===id);
+ const r=DB.recibos[id+"|"+semanaAtual];
+ if(!r){aviso("Gere o recibo primeiro.",true);return;}
+ aviso("Gerando o PDF do recibo…");
  const blob=await pdfReciboBlob(c,r);
  const nome="recibo-"+c.nome.replace(/\s+/g,"-").toLowerCase()+".pdf";
  const arquivo=new File([blob],nome,{type:"application/pdf"});
  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
-  try{await navigator.share({files:[arquivo],title:"Recibo "+c.nome});return;}catch(e){}}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();
- aviso("PDF do recibo baixado. Anexe no WhatsApp.");}
+  try{await navigator.share({files:[arquivo],title:"Recibo "+c.nome});
+   aviso("PDF pronto para enviar.");return;}catch(e){
+   if(e&&e.name==="AbortError")return;}}
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=nome;
+ document.body.appendChild(a);a.click();a.remove();
+ aviso("PDF do recibo baixado. Anexe no WhatsApp.");
+ setTimeout(()=>window.open(url,"_blank"),600);
+ }catch(e){aviso("Não consegui gerar o PDF: "+(e&&e.message||e),true);}}
 function whatsRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
  const r=DB.recibos[id+"|"+semanaAtual];abrirWhats(c.telefone,textoRecibo(c,r));}
 function imprimirRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
