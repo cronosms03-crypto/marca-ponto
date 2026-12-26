@@ -152,6 +152,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
    <div id="paradaDia"></div>
    <div id="listaHoje"></div>
    <button class="ouro" style="width:100%" onclick="abrirColaborador()">➕ Cadastrar colaborador</button>
+   <button style="width:100%;margin-top:8px" onclick="document.getElementById('cardProducao').scrollIntoView({behavior:'smooth'})">📏 Marcar produção do dia</button>
   </div>
   <div class="duas">
    <div class="card">
@@ -164,7 +165,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
     <button onclick="salvarParada()" style="width:100%">Registrar parada do dia</button>
    </div>
    <div class="card">
-    <h3>📏 Produção do dia</h3>
+    <h3 id="cardProducao">📏 Produção do dia</h3>
     <div class="linha"><div><label>Metragem (m)</label><input type="number" step="0.01" min="0" id="prodMetros" placeholder="Ex.: 850"></div>
     <div><label>Serviço</label><input id="prodServico" placeholder="Ex.: plantio de grama"></div></div>
     <label>Observação</label><input id="prodObs">
