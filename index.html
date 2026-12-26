@@ -735,7 +735,7 @@ function processarPedidoMuse(){try{
    if(!data||!TIPOS[tipo])return;
    DB.marcacoes[c.id+"|"+data]={tipo,entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",
     marmita:false,motivo:(tipo==="inteiro"?"":(q.get("motivo")||"")),atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
-  salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDaSemana(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
+  salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDe(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
   aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
  if(q.get("acao")!=="colaborador")return;
  const nome=(q.get("nome")||"").trim();if(!nome)return;
