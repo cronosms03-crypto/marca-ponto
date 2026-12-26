@@ -724,11 +724,13 @@ atualizarTopo();
 renderHoje();
 /* ===== Pedido da Muse pelo link: patrão fala, Muse monta o link, app executa ===== */
 function processarPedidoMuse(){try{
- const q=new URLSearchParams(location.search);
+ let q=new URLSearchParams(location.search);
+ if(q.get("acao"))localStorage.setItem("mp_pedido_muse",location.search);
+ else{const pend=localStorage.getItem("mp_pedido_muse");if(pend)q=new URLSearchParams(pend);}
 
  if(q.get("acao")==="marcacoes"){
   const c=DB.colaboradores.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
-  history.replaceState(null,"",location.pathname);
+  history.replaceState(null,"",location.pathname);localStorage.removeItem("mp_pedido_muse");
   if(!c){aviso(nome+" não está cadastrado.",true);return;}
   let n=0;
   (q.get("dias")||"").split(";").forEach(par=>{const[data,tipo]=par.split(":");
@@ -979,7 +981,7 @@ function mostrarAuth(tela){$("authTela").classList.add("aberta");
   <p class="muted" style="text-align:center">Instale no celular e use mesmo sem internet.</p>`;
  window.scrollTo(0,0);}
 function fecharAuth(){$("authTela").classList.remove("aberta");}
-function entrarNoApp(){fecharAuth();atualizarTopo();renderHoje();
+function entrarNoApp(){fecharAuth();atualizarTopo();renderHoje();setTimeout(processarPedidoMuse,300);
  const c=carregarConta();
  aviso("Bem-vindo ao Marca Ponto"+(c&&c.nome?", "+c.nome.split(" ")[0]:"")+"! ⭐");}
 function emailValido(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);}
