@@ -612,7 +612,8 @@ function abrirRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);const f=fec
  const htmlRecibo=reciboHTML(c,r);
  abrirModal(`${htmlRecibo}
  <div class="linha" style="margin-top:14px">
-  <button class="verde" onclick="whatsRecibo('${id}')">Enviar pelo WhatsApp</button>
+  <button class="verde" onclick="pdfRecibo('${id}')">📄 Enviar PDF (WhatsApp)</button>
+  <button class="claro" onclick="whatsRecibo('${id}')">Texto no WhatsApp</button>
   <button class="ouro" onclick="imprimirRecibo('${id}')">🖨️ Imprimir p/ assinar</button></div>
  <h3 style="color:var(--azul)">📸 Foto do recibo assinado</h3>
  <p class="muted">Depois que o colaborador assinar, fotografe e guarde aqui na ficha dele.</p>
@@ -639,6 +640,51 @@ function textoRecibo(c,r){return`*Recibo de pagamento ${r.numero}*\nEmpresa: ${D
  `Período: ${fmtData(r.ini)} a ${fmtData(r.fim)}\n${String(r.diarias).replace(".",",")} diárias × ${moeda(r.diaria)} = ${moeda(r.bruto)}\n`+
  (r.totalVales?`Vale: − ${moeda(r.totalVales)}\n`:"")+`*Recebido: ${moeda(r.liquido)}*\n`+
  `Conferi as diárias e o valor, e o pagamento está certo.`;}
+
+function pdfReciboBlob(c,r){
+ const linhas=[
+  "Recibo de pagamento "+r.numero,"",
+  "Empresa: "+(DB.empresa.nome||"-"),
+  "Responsavel: "+(DB.empresa.responsavel||"-"),
+  "Encarregado que marcou as diarias: "+r.marcadoPor,"",
+  "Recebi de "+(DB.empresa.nome||"a empresa")+" a importancia de "+moeda(r.liquido)+",",
+  "referente a "+String(r.diarias).replace(".",",")+" diarias x "+moeda(r.diaria)+" = "+moeda(r.bruto)+
+   (r.totalVales?", descontado vale de "+moeda(r.totalVales):"")+",",
+  "no periodo de "+fmtData(r.ini)+" a "+fmtData(r.fim)+".","",
+  "Declaro que conferi as diarias e o valor, e que o pagamento esta certo.","",
+  "Colaborador: "+c.nome+(c.cpf?" - CPF "+c.cpf:""),
+  "Data: "+fmtData(r.emitidoEm),"","","",
+  "___________________________________",
+  c.nome,
+  "Assinatura de quem recebeu e conferiu"];
+ const escPdf=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+ let conteudo="0.85 0.88 0.94 rg BT /F1 42 Tf 90 420 Td 0.7 0.7 -0.7 0.7 0 0 Tm (MARCA PONTO) Tj ET\n";
+ conteudo+="0 0 0 rg BT /F1 13 Tf 56 780 Td 16 TL ";
+ linhas.forEach((l,i)=>{conteudo+=(i?"T* ":"")+"("+escPdf(l)+") Tj ";});
+ conteudo+="ET";
+ const objs=[
+  "<< /Type /Catalog /Pages 2 0 R >>",
+  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+  "<< /Length "+conteudo.length+" >>\nstream\n"+conteudo+"\nendstream",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+ let pdf="%PDF-1.4\n";const pos=[];
+ objs.forEach((o,i)=>{pos.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+ const xref=pdf.length;
+ pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+ pos.forEach(x=>{pdf+=String(x).padStart(10,"0")+" 00000 n \n";});
+ pdf+="trailer << /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ return new Blob([pdf],{type:"application/pdf"});}
+async function pdfRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
+ const r=DB.recibos[id+"|"+semanaAtual];if(!r)return;
+ const blob=pdfReciboBlob(c,r);
+ const nome="recibo-"+c.nome.replace(/\s+/g,"-").toLowerCase()+".pdf";
+ const arquivo=new File([blob],nome,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+  try{await navigator.share({files:[arquivo],title:"Recibo "+c.nome});return;}catch(e){}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();
+ aviso("PDF do recibo baixado. Anexe no WhatsApp.");}
 function whatsRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
  const r=DB.recibos[id+"|"+semanaAtual];abrirWhats(c.telefone,textoRecibo(c,r));}
 function imprimirRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
