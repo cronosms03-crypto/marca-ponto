@@ -1039,9 +1039,8 @@ async function criarConta(){const nome=$("authNome").value.trim();
  if(conviteUsado&&DB.convite&&DB.convite.codigo&&conviteUsado===DB.convite.codigo)
   return authErro("Esse é o código de convite deste aparelho. Use o código de quem te convidou.");
  const existente=carregarConta();
- if(existente&&existente.confirmado){
-  if(existente.email===email)return authErro("Este e-mail já tem conta neste aparelho. Toque em Entrar.");
-  return authErro("Já existe uma conta neste aparelho ("+existente.email+"). Entre com ela.");}
+ if(existente&&existente.confirmado&&existente.email===email)
+  return authErro("Este e-mail já tem conta. Toque em Entrar.");
  const salt=novoSalt();
  let nuvemOk=false;
  try{const d=await nuvemCadastrar(nome,email,senha);nuvemOk=!!d.access_token;}catch(e){}
