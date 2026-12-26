@@ -297,8 +297,48 @@ function vazio(){return{empresa:{nome:"",responsavel:"",encarregado:"",logo:""},
  plano:{id:"empresa",status:"teste",ciclo:"mensal",vencimento:""},conta:{email:"",confirmado:false},
  convite:{codigo:"",metaConvites:10,diasPorMeta:30,planoCredito:"essencial",convidadosValidos:0,creditos:[],codigoUsado:"",usadoStatus:"",semanaGratis:null}};}
 function carregar(){try{const d=JSON.parse(localStorage.getItem(CHAVE));if(d&&d.colaboradores)return Object.assign(vazio(),d);}catch(e){}return vazio();}
+
+/* ===== Nuvem (Supabase): mesma conta e mesmos dados no site e no app ===== */
+const NUVEM_URL="https://sggnayzkfmspzizwnupx.supabase.co";
+const NUVEM_KEY="sb_publishable_bQCjIZIAD8VKGiR85AnmmA_NejAkqSx";
+let nuvemTimer=null;
+function nuvemSessao(){try{return JSON.parse(localStorage.getItem("mp_nuvem"));}catch(e){return null;}}
+async function nuvemAuth(rota,corpo){
+ const r=await fetch(NUVEM_URL+"/auth/v1/"+rota,{method:"POST",
+  headers:{"apikey":NUVEM_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.msg||d.message||d.error_description||"erro "+r.status);
+ return d;}
+async function nuvemEntrar(email,senha){
+ const d=await nuvemAuth("token?grant_type=password",{email,password:senha});
+ localStorage.setItem("mp_nuvem",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email}));
+ await nuvemPuxar();return d;}
+async function nuvemCadastrar(nome,email,senha){
+ const d=await nuvemAuth("signup",{email,password:senha,data:{full_name:nome}});
+ if(d.access_token){localStorage.setItem("mp_nuvem",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email}));
+  await nuvemEnviar();}
+ return d;}
+async function nuvemEnviar(){
+ const s=nuvemSessao();if(!s||!s.token)return;
+ const copia=Object.assign({},DB);delete copia.conta;
+ try{await fetch(NUVEM_URL+"/rest/v1/mp_dados",{method:"POST",
+  headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+s.token,"Content-Type":"application/json",
+   "Prefer":"resolution=merge-duplicates"},
+  body:JSON.stringify({user_id:s.uid,dados:copia,atualizado_em:new Date().toISOString()})});}catch(e){}}
+async function nuvemPuxar(){
+ const s=nuvemSessao();if(!s||!s.token)return;
+ try{const r=await fetch(NUVEM_URL+"/rest/v1/mp_dados?select=dados&user_id=eq."+s.uid,
+   {headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+s.token}});
+  const linhas=await r.json();
+  if(Array.isArray(linhas)&&linhas[0]&&linhas[0].dados&&linhas[0].dados.colaboradores){
+   const conta=DB.conta;DB=Object.assign(vazio(),linhas[0].dados);DB.conta=conta;
+   localStorage.setItem(CHAVE,JSON.stringify(DB));
+   atualizarTopo();renderHoje();renderColaboradores();
+  }else await nuvemEnviar();
+ }catch(e){}}
+function nuvemAgendar(){clearTimeout(nuvemTimer);nuvemTimer=setTimeout(nuvemEnviar,1500);}
 function salvar(op){if(op)DB.syncQueue.push({op:op,em:new Date().toISOString(),por:DB.papel});
- try{localStorage.setItem(CHAVE,JSON.stringify(DB));}catch(e){aviso("Espaço cheio no aparelho. Faça backup e apague fotos antigas.",true);}}
+ try{localStorage.setItem(CHAVE,JSON.stringify(DB));nuvemAgendar();}catch(e){aviso("Espaço cheio no aparelho. Faça backup e apague fotos antigas.",true);}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const moeda=v=>(Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -1003,15 +1043,22 @@ async function criarConta(){const nome=$("authNome").value.trim();
   if(existente.email===email)return authErro("Este e-mail já tem conta neste aparelho. Toque em Entrar.");
   return authErro("Já existe uma conta neste aparelho ("+existente.email+"). Entre com ela.");}
  const salt=novoSalt();
- guardarConta({nome,email,salt,hash:await hashSenha(senha,salt),confirmado:false,sessao:false,
+ let nuvemOk=false;
+ try{const d=await nuvemCadastrar(nome,email,senha);nuvemOk=!!d.access_token;}catch(e){}
+ guardarConta({nome,email,salt,hash:await hashSenha(senha,salt),confirmado:nuvemOk,sessao:nuvemOk,
   conviteUsado:conviteUsado||"",criadaEm:new Date().toISOString()});
  if(conviteUsado){garantirConvite();DB.convite.codigoUsado=conviteUsado;
   DB.convite.usadoStatus="aguardando_confirmacao";}
  salvar("conta_cadastro");
+ if(nuvemOk){entrarNoApp();aviso("Conta criada e ligada na nuvem ✅");return;}
  mostrarAuth("confirmacao");}
 async function entrarConta(){const email=$("authEmail").value.trim().toLowerCase();
  const senha=$("authSenha").value;const c=carregarConta();
  if(!emailValido(email))return authErro("Escreva um e-mail válido, ex.: voce@exemplo.com.");
+ try{await nuvemEntrar(email,senha);
+  guardarConta({nome:(c&&c.nome)||email.split("@")[0],email,salt:(c&&c.salt)||novoSalt(),
+   hash:(c&&c.hash)||await hashSenha(senha,"nuvem"),confirmado:true,sessao:true});
+  entrarNoApp();aviso("Entrou na nuvem ✅ dados sincronizados.");return;}catch(e){}
  if(!c)return authErro("Ainda não há conta neste aparelho. Crie sua conta primeiro.");
  if(c.email!==email||c.hash!==await hashSenha(senha,c.salt))
   return authErro("E-mail ou senha não conferem. Confira e tente de novo.");
