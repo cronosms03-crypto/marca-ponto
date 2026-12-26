@@ -722,8 +722,10 @@ $("dataDia").value=hojeISO();
 $("papelUsuario").value=DB.papel||"encarregado";
 atualizarTopo();
 renderHoje();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))
- navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinhaControle&&!recarregou){recarregou=true;location.reload();}});
+ navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});}
 </script>
 
 <script>
