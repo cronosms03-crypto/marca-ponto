@@ -734,7 +734,7 @@ function processarPedidoMuse(){try{
   (q.get("dias")||"").split(";").forEach(par=>{const[data,tipo]=par.split(":");
    if(!data||!TIPOS[tipo])return;
    DB.marcacoes[c.id+"|"+data]={tipo,entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",
-    marmita:false,motivo:"",atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
+    marmita:false,motivo:(tipo==="inteiro"?"":(q.get("motivo")||"")),atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
   salvar("marcacoes_muse:"+c.id);renderHoje();fichaAtual=c.id;renderFicha(c.id);
   aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
  if(q.get("acao")!=="colaborador")return;
