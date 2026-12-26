@@ -613,7 +613,6 @@ function abrirRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);const f=fec
  abrirModal(`${htmlRecibo}
  <div class="linha" style="margin-top:14px">
   <button class="verde" onclick="pdfRecibo('${id}')">📄 Enviar PDF (WhatsApp)</button>
-  <button class="claro" onclick="whatsRecibo('${id}')">Texto no WhatsApp</button>
   <button class="ouro" onclick="imprimirRecibo('${id}')">🖨️ Imprimir p/ assinar</button></div>
  <h3 style="color:var(--azul)">📸 Foto do recibo assinado</h3>
  <p class="muted">Depois que o colaborador assinar, fotografe e guarde aqui na ficha dele.</p>
