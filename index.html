@@ -409,7 +409,7 @@ function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
 function atualizarTopo(){const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
  const logo=logoEmpresa();img.src=logo||"logo.png";
  img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
- if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v64<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v65<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync")||"☁️ Sincronização")+'</span><br><button onclick="sincronizarAgora()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b7a3e;color:#fff;font-size:15px">☁️ Sincronizar agora</button>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="baixarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#0b3d91;color:#fff;font-size:15px">⬇️ Baixar o aplicativo (APK)</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button><br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':"";}}
 
 /* ===== Regras de diária ===== */
 const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
@@ -436,9 +436,8 @@ function valesEntre(colabId,ini,fim){return DB.vales.filter(v=>v.colabId===colab
 function fechamento(c,ini){const fim=addDias(ini,6);const diarias=diariasEntre(c.id,ini,fim);
  const bruto=diarias*num(c.diaria);const vales=valesEntre(c.id,ini,fim);
  const totalVales=vales.reduce((s,v)=>s+num(v.valor),0);
- let marmitas=0,faltas=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(c.id,d);
-  if(m&&m.marmita)marmitas++;if(m&&m.tipo==="falta")faltas++;}
- const descontoMarmita=marmitas*num(DB.empresa.valorMarmita);
+ let marmitas=0,faltas=0,descontoMarmita=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(c.id,d);
+  if(m&&m.marmita){marmitas++;descontoMarmita+=m.marmitaValor!=null?num(m.marmitaValor):num(DB.empresa.valorMarmita);}if(m&&m.tipo==="falta")faltas++;}
  return{ini,fim,diarias,bruto,vales,totalVales,marmitas,faltas,descontoMarmita,
   liquido:bruto-totalVales-descontoMarmita};}
 
@@ -507,6 +506,8 @@ function abrirMarcacao(colabId,data){const c=DB.colaboradores.find(x=>x.id===col
  <div class="linha" id="linhaTarde"><div><label>3️⃣ Voltou do almoço</label><input type="time" id="mAlmocoVolta" value="${esc(m.almocoVolta||"13:00")}"></div>
  <div><label>4️⃣ Saída</label><input type="time" id="mSaida" value="${esc(m.saida||"")}"></div></div>
  <label><input type="checkbox" id="mMarmita" ${m.marmita?"checked":""} style="width:auto"> 🍱 Pegou marmita</label>
+ <div id="mMarmitaValorBox"><label>🍱 Valor da marmita a descontar (R$) — deixe 0 se a empresa não cobra</label>
+ <input type="number" step="0.01" min="0" id="mMarmitaValor" value="${m.marmitaValor!=null?m.marmitaValor:(DB.empresa.valorMarmita||"")}" placeholder="Ex.: 20,00"></div>
  <div id="mFaltaBox"><label>Motivo da falta</label><input id="mMotivo" value="${esc(m.motivo||"")}" placeholder="Ex.: problema de saúde">
  <label><input type="checkbox" id="mAtestado" ${m.atestado?"checked":""} style="width:auto"> Tem atestado</label></div>
  <div id="mAtrasoBox"><label>Justificativa do atraso</label><input id="mJustificativa" value="${esc(m.justificativa||"")}" placeholder="Ex.: levou as crianças na escola"></div>
@@ -524,7 +525,7 @@ function selTipo(t){marcAtual.tipo=t;
  $("mAtrasoBox").style.display=t==="atraso"?"block":"none";}
 function salvarMarcacao(){const{colabId,data,tipo}=marcAtual;
  DB.marcacoes[colabId+"|"+data]={tipo,entrada:$("mEntrada").value,almocoSaida:$("mAlmocoSaida").value,almocoVolta:$("mAlmocoVolta").value,saida:$("mSaida").value,
-  marmita:$("mMarmita").checked,motivo:$("mMotivo").value.trim(),atestado:$("mAtestado").checked,
+  marmita:$("mMarmita").checked,marmitaValor:num($("mMarmitaValor").value),motivo:$("mMotivo").value.trim(),atestado:$("mAtestado").checked,
   justificativa:$("mJustificativa").value.trim(),marcadoPor:DB.empresa.encarregado||(DB.papel==="patrao"?"Patrão":"Encarregado"),
   em:new Date().toISOString()};
  salvar("marcacao:"+colabId+"|"+data);fecharModal();renderHoje();
@@ -635,15 +636,15 @@ function renderFicha(id){fichaAtual=id;document.getElementById("listaBox").style
    <div class="num"><span>Vale</span><b>${moeda(f.totalVales)}</b></div>
    <div class="num"><span>A receber</span><b>${moeda(f.liquido)}</b></div></div>
    <div style="font-size:13px;opacity:.9">${String(f.diarias).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(f.bruto)}${f.totalVales?" − "+moeda(f.totalVales)+" de vale":""}${f.descontoMarmita?" − "+moeda(f.descontoMarmita)+" de marmita":""}</div></div>
-  ${(()=>{const mes=ini.slice(0,7);let dMes=0,hMes=0,mMes=0;
+  ${(()=>{const mes=ini.slice(0,7);let dMes=0,hMes=0,mMes=0,descMes=0;
    Object.entries(DB.marcacoes).forEach(([k,m])=>{const[ci,data]=k.split("|");
-    if(ci===id&&data.startsWith(mes)){dMes+=TIPOS[m.tipo]?TIPOS[m.tipo].valor:0;hMes+=horasDoDia(m);if(m.marmita)mMes++;}});
+    if(ci===id&&data.startsWith(mes)){dMes+=TIPOS[m.tipo]?TIPOS[m.tipo].valor:0;hMes+=horasDoDia(m);if(m.marmita){mMes++;descMes+=m.marmitaValor!=null?num(m.marmitaValor):num(DB.empresa.valorMarmita);}}});
    const vMes=DB.vales.filter(v=>(v.colabId===id||v.colaboradorId===id)&&v.data.startsWith(mes)).reduce((a,v)=>a+v.valor,0);
    const nomesMes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
    return `<div class="resumo" style="margin-top:10px"><b>Resumo das diárias — mês de ${nomesMes[+mes.slice(5,7)-1]}</b><div class="nums" style="margin-top:8px">
    <div class="num"><span>Horas no mês</span><b>${fmtHoras(hMes)}</b></div><div class="num"><span>Diárias no mês</span><b>${String(dMes).replace(".",",")}</b></div>
    <div class="num"><span>Marmitas no mês</span><b>${mMes}</b></div><div class="num"><span>Vale no mês</span><b>${moeda(vMes)}</b></div>
-   <div class="num"><span>Total do mês</span><b>${moeda(dMes*c.diaria-vMes-mMes*num(DB.empresa.valorMarmita))}</b></div></div>
+   <div class="num"><span>Total do mês</span><b>${moeda(dMes*c.diaria-vMes-descMes)}</b></div></div>
    <div style="font-size:13px;opacity:.9">${String(dMes).replace(".",",")} × ${moeda(c.diaria)} = ${moeda(dMes*c.diaria)}${vMes?" − "+moeda(vMes)+" de vale":""}</div></div>`;})()}
   <h3>💵 Vales da semana</h3>
   ${f.vales.length?f.vales.map(v=>`<p>${fmtData(v.data)} — <b>${moeda(v.valor)}</b> ${esc(v.obs||"")}
