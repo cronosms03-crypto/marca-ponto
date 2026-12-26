@@ -1302,8 +1302,6 @@ function renderConta(){const box=$("contaBox");if(!box)return;const c=carregarCo
  if(c){box.innerHTML=`<p>✅ Conta: <b>${esc(c.nome||"")}</b><br><b>${esc(c.email)}</b>
    ${c.confirmado?"":"<br><span class='muted'>E-mail ainda não confirmado.</span>"}</p>
   <p class="muted">Quando a nuvem ligar, suas marcações sincronizam entre o celular do encarregado e o site do patrão.</p>
-  ${botaoBaixarApp()}
-  <p class="muted" style="text-align:center">Instale no celular e use mesmo sem internet.</p>
   <button class="perigo" style="width:100%" onclick="sairConta()">Sair</button>
   <p class="muted" style="text-align:center">Sair não apaga nada: empresa, colaboradores e marcações ficam guardados.</p>`;return;}
  box.innerHTML=`<p class="muted">Você ainda não tem conta neste aparelho.</p>
