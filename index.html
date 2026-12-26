@@ -657,13 +657,19 @@ async function pdfReciboBlob(c,r){
   "Assinatura de quem recebeu e conferiu"];
  const escPdf=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
- let logoBytes=null,logoW=0,logoH=0;
+ let logoBytes=null,logoW=0,logoH=0,marcaBytes=null;
  try{const img=new Image();img.src=logoEmpresa()||"logo.png";await img.decode();
   const cv=document.createElement("canvas");cv.width=240;cv.height=Math.round(240*img.height/img.width);
   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   const b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];
+  const cx=cv.getContext("2d");cx.fillStyle="rgba(255,255,255,0.82)";
+  cx.fillRect(0,0,cv.width,cv.height);
+  const b64m=cv.toDataURL("image/jpeg",0.85).split(",")[1];
+  marcaBytes=Uint8Array.from(atob(b64m),ch=>ch.charCodeAt(0));
   logoBytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));logoW=cv.width;logoH=cv.height;}catch(e){}
- let conteudo="0.62 0.70 0.85 rg BT /F1 54 Tf 40 300 Td 0.7 0.7 -0.7 0.7 0 0 Tm (MARCA PONTO) Tj ET\n";
+ let conteudo="";
+ if(marcaBytes){const mw=380,mh=Math.round(380*logoH/logoW);
+  conteudo+="q "+mw+" "+mh+" 0 0 "+Math.round((595-mw)/2)+" "+Math.round((842-mh)/2)+" cm /Im2 Do Q\n";}
  if(logoBytes)conteudo+="q 120 "+Math.round(120*logoH/logoW)+" 0 0 56 "+(800-Math.round(120*logoH/logoW))+" cm /Im1 Do Q\n";
  conteudo+="0 0 0 rg BT /F1 13 Tf 56 780 Td 16 TL ";
  linhas.forEach((l,i)=>{conteudo+=(i?"T* ":"")+"("+escPdf(l)+") Tj ";});
@@ -682,8 +688,12 @@ async function pdfReciboBlob(c,r){
  if(logoBytes){pos.push(tamanho);
   push("6 0 obj\n<< /Type /XObject /Subtype /Image /Width "+logoW+" /Height "+logoH+
    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+logoBytes.length+" >>\nstream\n");
-  push(logoBytes);push("\nendstream\nendobj\n");}
- const total=objs.length+(logoBytes?1:0),xref=tamanho;
+  push(logoBytes);push("\nendstream\nendobj\n");
+  pos.push(tamanho);
+  push("7 0 obj\n<< /Type /XObject /Subtype /Image /Width "+logoW+" /Height "+logoH+
+   " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+marcaBytes.length+" >>\nstream\n");
+  push(marcaBytes);push("\nendstream\nendobj\n");}
+ const total=objs.length+(logoBytes?2:0),xref=tamanho;
  let fim="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
  pos.forEach(x=>{fim+=String(x).padStart(10,"0")+" 00000 n \n";});
  fim+="trailer << /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
@@ -903,9 +913,9 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 /* ===== Planos / assinantes ===== */
 const PLANOS=[
  {id:"gratis",nome:"Grátis",preco:0,limite:5,obras:1,desc:["Até 5 colaboradores","1 obra","Marcações e ficha individual","Funciona sem internet"]},
- {id:"essencial",nome:"Essencial",preco:19.90,limite:15,obras:1,desc:["Até 15 colaboradores","1 obra","Vale e fechamento da semana","Resumo para o patrão","Logo da sua empresa no app, recibo e resumo"]},
- {id:"profissional",nome:"Profissional",preco:39.90,limite:40,obras:3,destaque:true,desc:["Até 40 colaboradores","Recibos assinados guardados","Relatório patrão/engenheiro","Produção e foto da turma","Logo da sua empresa no app, recibo e resumo"]},
- {id:"empresa",nome:"Empresa",preco:79.90,limite:Infinity,obras:Infinity,desc:["Colaboradores ilimitados","Várias obras e encarregados","Comissão restrita por PIN","Tudo do Profissional","Logo da sua empresa no app, recibo e resumo"]}];
+ {id:"essencial",nome:"Essencial",preco:19.90,limite:15,obras:1,desc:["Até 15 colaboradores","1 obra","Vale e fechamento da semana","Resumo para o patrão","Logo da sua empresa no app, no PDF do recibo e no resumo"]},
+ {id:"profissional",nome:"Profissional",preco:39.90,limite:40,obras:3,destaque:true,desc:["Até 40 colaboradores","Recibos assinados guardados","Relatório patrão/engenheiro","Produção e foto da turma","Logo da sua empresa no app, no PDF do recibo e no resumo"]},
+ {id:"empresa",nome:"Empresa",preco:79.90,limite:Infinity,obras:Infinity,desc:["Colaboradores ilimitados","Várias obras e encarregados","Comissão restrita por PIN","Tudo do Profissional","Logo da sua empresa no app, no PDF do recibo e no resumo"]}];
 let cicloPlano="mensal";
 function planoAtual(){return PLANOS.find(p=>p.id===(DB.plano&&DB.plano.id))||PLANOS[0];}
 function limiteColaboradores(){return planoAtual().limite;}
