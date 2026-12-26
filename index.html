@@ -198,6 +198,18 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
   </div>
   <div id="fechamentoBox"></div>
   <div class="card">
+   <h3>⛽ Gastos da semana</h3>
+   <p class="muted">Combustível, material e outros gastos para prestar conta ao patrão.</p>
+   <div id="listaGastos"></div>
+   <div class="linha"><div><label>Data</label><input type="date" id="gastoData"></div>
+   <div><label>Gasto</label><select id="gastoTipo" style="width:100%;padding:14px;font-size:17px;border-radius:10px">
+    <option>Combustível</option><option>Material</option><option>Marmita</option>
+    <option>Transporte</option><option>Ferramenta</option><option>Outro</option></select></div>
+   <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" id="gastoValor" placeholder="Ex.: 150"></div></div>
+   <label>Observação</label><input id="gastoObs" placeholder="Ex.: levar a turma para o serviço">
+   <button onclick="salvarGasto()" style="width:100%;margin-top:8px">Registrar gasto</button>
+  </div>
+  <div class="card">
    <h3>📋 Resumo da obra (patrão → engenheiro)</h3>
    <p class="muted">Texto mastigado, pronto para mandar no WhatsApp.</p>
    <div class="documento-marca" id="resumoDoc">
@@ -293,7 +305,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
 const CHAVE="marcaPontoV1";
 let DB=carregar();
 function vazio(){return{empresa:{nome:"",responsavel:"",encarregado:"",logo:""},papel:"encarregado",
- colaboradores:[],marcacoes:{},paradas:{},producao:{},fotosTurma:{},vales:[],recibos:{},
+ colaboradores:[],marcacoes:{},paradas:{},producao:{},fotosTurma:{},vales:[],recibos:{},gastos:[],
  comissao:{pinHash:"",itens:[]},syncQueue:[],seqRecibo:0,
  plano:{id:"empresa",status:"teste",ciclo:"mensal",vencimento:""},conta:{email:"",confirmado:false},
  convite:{codigo:"",metaConvites:10,diasPorMeta:30,planoCredito:"essencial",convidadosValidos:0,creditos:[],codigoUsado:"",usadoStatus:"",semanaGratis:null}};}
@@ -749,13 +761,33 @@ function renderSemana(){const ini=semanaAtual,fim=addDias(ini,6);
   <div class="card">${DB.colaboradores.length?`<div style="overflow:auto"><table>
    <tr><th>Colaborador</th><th>Diárias</th><th>Bruto</th><th>Vale</th><th>Marmita</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
    :`<p class="muted">Cadastre colaboradores para fechar a semana.</p>`}</div>`;
- $("resumoObra").value=gerarResumo(ini,fim,totDiarias,totLiquido);
+ renderGastos();$("resumoObra").value=gerarResumo(ini,fim,totDiarias,totLiquido);
  $("resumoLogoBox").innerHTML=logoCabecalhoHTML("Resumo da obra — semana de "+fmtData(ini)+" a "+fmtData(fim));
  $("resumoMarcaDagua").src=logoEmpresa()||"logo.png";}
 function imprimirResumo(){$("areaImpressao").innerHTML=
  `<div class="documento-marca" style="font-family:system-ui,Arial,sans-serif;padding:8px;border:0">${marcaDaguaHTML()}${logoCabecalhoHTML("Resumo da obra")}
  <pre style="white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5">${esc($("resumoObra").value)}</pre></div>`;
  if(window.AndroidPrint)AndroidPrint.imprimir();else window.print();}
+
+function gastosSemana(ini){const fim=addDias(ini,6);
+ return (DB.gastos||[]).filter(g=>g.data>=ini&&g.data<=fim);}
+function renderGastos(){const ini=semanaAtual,gs=gastosSemana(ini);
+ const tot=gs.reduce((s,g)=>s+num(g.valor),0);
+ $("listaGastos").innerHTML=gs.length?gs.map(g=>
+  `<p>${fmtData(g.data)} — <b>${esc(g.tipo)}</b> — <b>${moeda(g.valor)}</b>${g.obs?" — "+esc(g.obs):""}
+   <button class="perigo pequeno" onclick="apagarGasto('${g.id}')">apagar</button></p>`).join("")+
+  `<p><b>Total de gastos: ${moeda(tot)}</b></p>`
+  :`<p class="muted">Nenhum gasto nesta semana.</p>`;
+ if(!$("gastoData").value)$("gastoData").value=hojeISO();}
+function salvarGasto(){const valor=num($("gastoValor").value);
+ if(valor<=0)return aviso("Escreva o valor do gasto.",true);
+ DB.gastos=DB.gastos||[];
+ DB.gastos.push({id:uid(),data:$("gastoData").value||hojeISO(),tipo:$("gastoTipo").value,
+  valor,obs:$("gastoObs").value.trim(),por:DB.empresa.encarregado||DB.papel});
+ salvar("gasto");$("gastoValor").value="";$("gastoObs").value="";
+ renderSemana();aviso("Gasto registrado.");}
+function apagarGasto(id){DB.gastos=(DB.gastos||[]).filter(g=>g.id!==id);
+ salvar("gasto_apagar");renderSemana();}
 function gerarResumo(ini,fim,totDiarias,totLiquido){
  const L=[];L.push("*RESUMO DA OBRA — "+(DB.empresa.nome||"Marca Ponto")+"*");
  L.push("Semana de "+fmtData(ini)+" a "+fmtData(fim));
@@ -773,7 +805,7 @@ function gerarResumo(ini,fim,totDiarias,totLiquido){
   if(prod&&num(prod.metros))linha+=" · produção "+num(prod.metros).toLocaleString("pt-BR")+" m"+(prod.servico?" ("+prod.servico+")":"");
   L.push(linha);}
  L.push("");
- if(metros)L.push("Produção total da semana: "+metros.toLocaleString("pt-BR")+" m");
+ if(metros)L.push("Produção total da semana: "+metros.toLocaleString("pt-BR")+" m");const gs=gastosSemana(ini);if(gs.length){L.push("");L.push("Gastos da semana:");gs.forEach(g=>L.push("- "+fmtData(g.data)+" "+g.tipo+": "+moeda(g.valor)+(g.obs?" ("+g.obs+")":"")));L.push("Total de gastos: "+moeda(gs.reduce((s,g)=>s+num(g.valor),0)));}
  L.push("Diárias da semana: "+String(totDiarias).replace(".",","));
  L.push("*Total a pagar à turma: "+moeda(totLiquido)+"*");
  L.push("");L.push("Colaboradores:");
