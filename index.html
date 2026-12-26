@@ -725,6 +725,18 @@ renderHoje();
 /* ===== Pedido da Muse pelo link: patrão fala, Muse monta o link, app executa ===== */
 function processarPedidoMuse(){try{
  const q=new URLSearchParams(location.search);
+
+ if(q.get("acao")==="marcacoes"){
+  const c=DB.colaboradores.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
+  history.replaceState(null,"",location.pathname);
+  if(!c){aviso(nome+" não está cadastrado.",true);return;}
+  let n=0;
+  (q.get("dias")||"").split(";").forEach(par=>{const[data,tipo]=par.split(":");
+   if(!data||!TIPOS[tipo])return;
+   DB.marcacoes[c.id+"|"+data]={tipo,entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",
+    marmita:false,motivo:"",atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};n++;});
+  salvar("marcacoes_muse:"+c.id);renderHoje();fichaAtual=c.id;renderFicha(c.id);
+  aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
  if(q.get("acao")!=="colaborador")return;
  const nome=(q.get("nome")||"").trim();if(!nome)return;
  history.replaceState(null,"",location.pathname);
