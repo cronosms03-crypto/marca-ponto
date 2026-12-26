@@ -520,6 +520,28 @@ function apagarColaborador(id){if(!confirm("Apagar este colaborador e as marcaç
  DB.vales=DB.vales.filter(v=>v.colabId!==id);fichaAtual=null;
  salvar("colaborador_apagar:"+id);fecharModal();renderColaboradores();renderHoje();aviso("Colaborador apagado.");}
 
+
+function calendarioHTML(id,ref){
+ const[a,m]=ref.split("-").map(Number);
+ const primeiro=new Date(a,m-1,1),ultimo=new Date(a,m,0).getDate();
+ const vazios=(primeiro.getDay()+6)%7;
+ const nomes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+ let cel="";
+ for(let i=0;i<vazios;i++)cel+="<div></div>";
+ for(let d=1;d<=ultimo;d++){
+  const data=a+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const mk=marcacao(id,data);
+  let cor="#eef1f6",txt="#5a6a80";
+  if(mk){const v=TIPOS[mk.tipo].valor;
+   if(mk.tipo==="falta"){cor="#f8d7d7";txt="#8c1d1d";}
+   else if(v>=1){cor="#1e9e5a";txt="#fff";}
+   else if(v>0){cor="#f2c94c";txt="#5a4300";}}
+  cel+=`<div onclick="abrirMarcacao('${id}','${data}')" style="background:${cor};color:${txt};border-radius:8px;padding:8px 0;text-align:center;font-weight:700;cursor:pointer">${d}</div>`;}
+ return `<h3>📅 Calendário — ${nomes[m-1]} de ${a}</h3>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center;opacity:.7">
+ <div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div><div>DOM</div></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px">${cel}</div>
+ <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · toque num dia para marcar ou ver.</p>`;}
 function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
  const ini=semanaAtual,f=fechamento(c,ini);
  const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
@@ -543,6 +565,7 @@ function renderFicha(id){fichaAtual=id;const c=DB.colaboradores.find(x=>x.id===i
    <button class="claro pequeno" onclick="mudarSemana(-1)">◀ Semana anterior</button>
    <div style="text-align:center;font-weight:700;align-self:center">${fmtData(ini)} a ${fmtData(f.fim)}</div>
    <button class="claro pequeno" onclick="mudarSemana(1)">Próxima ▶</button></div>
+  ${calendarioHTML(id,ini)}
   ${dias}
   <div class="resumo"><b>Resumo da semana</b><div class="nums" style="margin-top:8px">
    <div class="num"><span>Total de diárias</span><b>${String(f.diarias).replace(".",",")}</b></div>
