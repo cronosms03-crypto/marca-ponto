@@ -440,7 +440,7 @@ function renderColaboradores(){
   :`<p class="muted">Nenhum colaborador ainda.</p>`;
  if(fichaAtual&&DB.colaboradores.some(c=>c.id===fichaAtual))renderFicha(fichaAtual);}
 let fotoTemp="";
-function abrirColaborador(id){const c=DB.colaboradores.find(x=>x.id===id)||{nome:"",cpf:"",endereco:"",telefone:"",pix:"",diaria:"",funcao:"",foto:""};
+function abrirColaborador(id){const c=DB.colaboradores.find(x=>x.id===id)||{nome:"",cpf:"",endereco:q.get("endereco")||"",telefone:"",pix:"",diaria:"",funcao:"",foto:""};
  fotoTemp=c.foto||"";const funcoesProntas=["Colaborador", "Encarregado", "Mestre de obra", "Pedreiro", "Servente", "Ajudante", "Motorista", "Operador de máquina", "Plantio de grama", "Eletricista", "Encanador", "Pintor", "Carpinteiro", "Armador", "Soldador", "Vigia", "Diarista", "Faxineira", "Doméstica", "Babá", "Cuidadora", "Jardineiro", "Piscineiro", "Cozinheira", "Entregador", "Garçom", "Atendente", "Vendedor", "Porteiro", "Zelador", "Segurança", "Mecânico", "Borracheiro", "Lavador", "Chapeiro", "Auxiliar de cozinha"];const funcaoAtual=c.funcao||"Colaborador";const funcaoOutra=!funcoesProntas.includes(funcaoAtual);
  abrirModal(`<h3 style="color:var(--azul);margin-top:0">${id?"Editar":"Novo"} colaborador</h3>
  <div style="text-align:center">${fotoTemp?`<img src="${fotoTemp}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--dourado)">`:`<div class="avatar" style="width:96px;height:96px;margin:0 auto;font-size:34px">${esc(iniciais(c.nome||"?"))}</div>`}
@@ -729,7 +729,7 @@ function processarPedidoMuse(){try{
  const nome=(q.get("nome")||"").trim();if(!nome)return;
  history.replaceState(null,"",location.pathname);
  const existente=DB.colaboradores.find(c=>c.nome.toLowerCase()===nome.toLowerCase());
- if(existente){["cpf","telefone","pix","funcao"].forEach(k=>{if(q.get(k))existente[k]=q.get(k);});
+ if(existente){["cpf","telefone","pix","funcao","endereco"].forEach(k=>{if(q.get(k))existente[k]=q.get(k);});
   if(q.get("diaria"))existente.diaria=num(q.get("diaria"));
   salvar("colaborador_muse_editar:"+existente.id);renderColaboradores();renderHoje();
   fichaAtual=existente.id;renderFicha(existente.id);aviso("✅ Muse atualizou: "+nome+".");return;}
