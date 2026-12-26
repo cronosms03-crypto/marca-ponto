@@ -187,16 +187,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
  </section>
 
  <!-- SEMANA -->
- <section class="tela" id="tela-semana">
-  <div class="card">
-   <h2>🧾 Fechamento da semana</h2>
-   <div class="linha">
-    <button class="claro" onclick="mudarSemana(-1)">◀ Semana anterior</button>
-    <div style="text-align:center;font-weight:700;align-self:center" id="rotuloSemana"></div>
-    <button class="claro" onclick="mudarSemana(1)">Próxima semana ▶</button>
-   </div>
-  </div>
-  <div id="fechamentoBox"></div>
+ <section class="tela" id="tela-gastos">
   <div class="card">
    <h3>⛽ Gastos da semana</h3>
    <p class="muted">Combustível, material e outros gastos para prestar conta ao patrão.</p>
@@ -209,6 +200,18 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
    <label>O que foi o gasto? (escreva)</label><input id="gastoObs" placeholder="Ex.: 5 sacos de cimento / combustível para levar a turma">
    <button onclick="salvarGasto()" style="width:100%;margin-top:8px">Registrar gasto</button>
   </div>
+ </section>
+
+ <section class="tela" id="tela-semana">
+  <div class="card">
+   <h2>🧾 Fechamento da semana</h2>
+   <div class="linha">
+    <button class="claro" onclick="mudarSemana(-1)">◀ Semana anterior</button>
+    <div style="text-align:center;font-weight:700;align-self:center" id="rotuloSemana"></div>
+    <button class="claro" onclick="mudarSemana(1)">Próxima semana ▶</button>
+   </div>
+  </div>
+  <div id="fechamentoBox"></div>
   <div class="card">
    <h3>📋 Resumo da obra (patrão → engenheiro)</h3>
    <p class="muted">Texto mastigado, pronto para mandar no WhatsApp.</p>
@@ -289,6 +292,7 @@ header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
  <button class="ativa" data-tela="hoje" onclick="abrirTela('hoje',this)"><span class="ico">📅</span>Hoje</button>
  <button data-tela="colaboradores" onclick="abrirTela('colaboradores',this)"><span class="ico">👷</span>Colaboradores</button>
  <button data-tela="semana" onclick="abrirTela('semana',this)"><span class="ico">🧾</span>Semana</button>
+ <button data-tela="gastos" onclick="abrirTela('gastos',this);renderSemana()"><span class="ico">⛽</span>Gastos</button>
  <button data-tela="planos" onclick="abrirTela('planos',this)"><span class="ico">⭐</span>Planos</button>
  <button data-tela="empresa" onclick="abrirTela('empresa',this)"><span class="ico">🏢</span>Empresa</button>
 </nav>
